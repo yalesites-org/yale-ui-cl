@@ -21,9 +21,10 @@
   padding-inline: var(--size-spacing-site-gutter);
 }
 
+/* The bar never wraps, so the toggle stays on the right of the brand at every narrow width; a long
+   site name wraps inside the brand instead. */
 .site-header__bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--size-spacing-4);
@@ -51,6 +52,7 @@
   font-size: var(--font-size-23);
   line-height: 1.2;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .site-header__name:hover {

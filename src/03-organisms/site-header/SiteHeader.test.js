@@ -19,6 +19,7 @@ const toggle = (header) => root(header).querySelector(".site-header__toggle");
 const panel = (header) => root(header).querySelector(".site-header__nav");
 const menu = (header) => header.querySelector("ycl-nav-menu");
 const visible = (el) => el.checkVisibility();
+const box = (header, selector) => root(header).querySelector(selector).getBoundingClientRect();
 
 const { innerWidth, innerHeight } = window;
 const desktop = () => page.viewport(1280, 800);
@@ -177,6 +178,23 @@ describe("ycl-site-header", () => {
 		expect(root(header).activeElement).toBe(panel(header));
 		await userEvent.tab();
 		expect(document.activeElement).toBe(menu(header));
+	});
+
+	it("keeps the toggle on the right of the brand row on a phone, even with a long site name", async () => {
+		await mobile();
+		const header = mount(`
+			<ycl-site-header site-name="Office of the Deputy Provost for Research and Scholarly Initiatives">
+				<ycl-nav-menu><ycl-nav-menu-item label="A" href="/a"></ycl-nav-menu-item></ycl-nav-menu>
+			</ycl-site-header>`);
+		await settle();
+		const bar = box(header, ".site-header__bar");
+		const brand = box(header, ".site-header__brand");
+		const name = box(header, ".site-header__name");
+		const button = toggle(header).getBoundingClientRect();
+		expect(name.right).toBeLessThanOrEqual(brand.right);
+		expect(button.top).toBeLessThan(brand.bottom);
+		expect(button.left).toBeGreaterThanOrEqual(brand.right);
+		expect(button.right).toBeLessThanOrEqual(bar.right);
 	});
 
 	it("lays out a navigation menu added after the header connects", async () => {
