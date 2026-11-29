@@ -71,6 +71,16 @@ describe.each([
 	it("shows the npm install", () => {
 		expect(text).toContain("npm install yale-ui-cl");
 	});
+
+	it("says child tags load from their parent's file", () => {
+		expect(text).toMatch(/`ycl-accordion-item`[^\n]*`accordion\.js`/);
+	});
+
+	it("says how a page gets the Yale fonts", () => {
+		expect(text).toMatch(/^#+ Fonts$/m);
+		expect(text).toContain("Mallory");
+		expect(text).toContain("YaleNew");
+	});
 });
 
 it("README says why UICL is published to npm", () => {
@@ -83,6 +93,10 @@ describe("Welcome page example", () => {
 	it("is a complete HTML page", () => {
 		expect(page).toMatch(/^<!doctype html>/i);
 		expect(page).toMatch(/<\/html>\s*$/);
+	});
+
+	it("keeps the content off the window edge", () => {
+		expect(page).toMatch(/<style>[\s\S]*\bmain\s*\{[^}]*\bpadding\s*:[^}]*\}[\s\S]*<\/style>/);
 	});
 
 	it("uses a few components, all of which exist", () => {

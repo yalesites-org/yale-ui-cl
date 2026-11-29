@@ -34,6 +34,12 @@ To load only some components, keep the stylesheet and swap the full bundle for o
 <script type="module" src="https://cdn.jsdelivr.net/npm/yale-ui-cl@1/dist/button.js"></script>
 ```
 
+Child tags have no file of their own and load with their parent: `ycl-accordion-item` comes from `accordion.js`, `ycl-tab` from `tabs.js`, and the `-item` tags of callout, related content and taxonomy display from their parent's file.
+
+### Fonts
+
+UICL styles text in Yale's typefaces, Mallory, Mallory Compact and YaleNew, but does not ship the font files, because they are licensed. A page that wants them loads them itself with its own `@font-face` rules, using the family names `Mallory`, `Mallory Compact` and `YaleNew`. Without them, text falls back to the browser's sans-serif and serif fonts. Everything still works; it just looks less like Yale.
+
 ### With a bundler
 
 ```bash

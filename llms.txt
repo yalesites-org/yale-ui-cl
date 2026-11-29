@@ -17,7 +17,9 @@ Whole library, in a plain HTML page, from the jsDelivr CDN (`@1` is the latest 1
 <script type="module" src="https://cdn.jsdelivr.net/npm/yale-ui-cl@1/dist/yale-ui-cl.js"></script>
 ```
 
-On the CDN, one component is `https://cdn.jsdelivr.net/npm/yale-ui-cl@1/dist/<name>.js`, where `<name>` is the tag without its `ycl-` prefix.
+On the CDN, one component is `https://cdn.jsdelivr.net/npm/yale-ui-cl@1/dist/<name>.js`, where `<name>` is the tag without its `ycl-` prefix. Child tags load with their parent (`ycl-accordion-item` is in `accordion.js`).
+
+UICL does not ship the Yale fonts (Mallory, Mallory Compact, YaleNew); the page loads them with its own `@font-face` rules, or text falls back to sans-serif and serif.
 
 Or per component, with a bundler, after `npm install yale-ui-cl`. Each import registers the tags in that file, and nothing else, so import every component your markup uses:
 
