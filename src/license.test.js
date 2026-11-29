@@ -13,6 +13,10 @@ describe("package license", () => {
 		expect(pkg.license).toBe("MIT");
 	});
 
+	it("names the copyright holder as the package author", () => {
+		expect(pkg.author).toBe("Yale University");
+	});
+
 	it("has a LICENSE file with the MIT text", () => {
 		expect(licenseText).toBeTypeOf("string");
 		expect(licenseText).toMatch(/^MIT License/);
