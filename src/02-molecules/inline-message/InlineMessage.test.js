@@ -28,6 +28,11 @@ describe("ycl-inline-message label", () => {
 		expect(landmark(el).getAttribute("aria-label")).toBe("information");
 	});
 
+	it("falls back to the default when the label is only spaces", () => {
+		const el = mount(`<ycl-inline-message label="   "><p>Text</p></ycl-inline-message>`);
+		expect(landmark(el).getAttribute("aria-label")).toBe("information");
+	});
+
 	it("falls back to the default when the label is removed", () => {
 		const el = mount(`<ycl-inline-message label="Library hours"><p>Text</p></ycl-inline-message>`);
 		el.label = null;

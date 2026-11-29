@@ -67,7 +67,7 @@ export class InlineMessage extends HTMLElement {
 
 	attributeChangedCallback(name, oldValue, newValue) {
 		if (oldValue === newValue) return;
-		if (name === "label") this.landmark.setAttribute("aria-label", newValue || DEFAULT_LABEL);
+		if (name === "label") this.landmark.setAttribute("aria-label", newValue?.trim() || DEFAULT_LABEL);
 		else this.#render();
 	}
 
