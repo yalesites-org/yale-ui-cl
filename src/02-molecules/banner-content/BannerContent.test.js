@@ -127,7 +127,7 @@ describe("ycl-banner-content", () => {
 		expect(first.top).toBeGreaterThanOrEqual(text.bottom);
 	});
 
-	it.each(["", ' button-alignment="right"'])("lines stacked full-width actions up with the text at 768px (%s)", async (attr) => {
+	it.each(["", ' button-alignment="right"', ' button-alignment="center"'])("lines stacked full-width actions up with the text at 768px (%s)", async (attr) => {
 		await page.viewport(768, 800);
 		const element = mount(markup(` placement="full"${attr}`));
 		await settle();
