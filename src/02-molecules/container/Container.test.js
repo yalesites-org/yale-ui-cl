@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import "./Container.js";
+import stories from "./Container.stories.js";
 import { gutter, mount, pageSection, rem, shadowOf } from "../../../test/helpers.js";
 
 // The --size-component-layout-width-* tokens, in rem.
@@ -60,5 +61,13 @@ describe("ycl-container", () => {
 		expect(style(element).paddingLeft).toBe("0px");
 		expect(style(element).paddingRight).toBe("0px");
 		expect(style(element).maxWidth).toBe(rem(widths.content));
+	});
+
+	it("is listed as a molecule in Storybook, since it holds other components", () => {
+		expect(stories.title).toBe("Molecules/Container");
+	});
+
+	it("tells builders to keep full-width pieces outside the container", () => {
+		expect(stories.parameters.docs.description.component).toMatch(/full-width/i);
 	});
 });

@@ -1,7 +1,7 @@
 import "./Container";
-import "../headings/Heading";
-import "../cta/Cta";
-import "../divider/Divider";
+import "../../01-atoms/headings/Heading";
+import "../../01-atoms/cta/Cta";
+import "../../01-atoms/divider/Divider";
 import { attrs, attributeArg, slotArg } from "../../../.storybook/story-helpers.js";
 
 // Narrowest to widest; full has no cap.
@@ -15,13 +15,13 @@ const content = `
 `;
 
 export default {
-  title: 'Atoms/Container',
+  title: 'Molecules/Container',
   component: 'ycl-container',
   parameters: {
     layout: 'fullscreen',
     docs: {
       description: {
-        component: 'UICL ships no page or section layouts: how a page is laid out is up to whoever builds it. Wrap content in a container so its spacing comes from the spacing tokens and pages built with UICL line up. The container centers its content, caps it at a layout width, pads the sides with the responsive site gutter and, with `spacing="section"`, adds the page section spacing above and below. The shaded background in these stories only shows the container\'s edges.',
+        component: 'UICL ships no page or section layouts: how a page is laid out is up to whoever builds it. Wrap content in a container so its spacing comes from the spacing tokens and pages built with UICL line up. The container centers its content, caps it at a layout width, pads the sides with the responsive site gutter and, with `spacing="section"`, adds the page section spacing above and below. Full-width pieces such as banners, the site header and the site footer go outside the container, not inside it: a container caps them at its width and adds its gutter, so they lose their edge-to-edge look. The shaded background in these stories only shows the container\'s edges.',
       },
     },
   },

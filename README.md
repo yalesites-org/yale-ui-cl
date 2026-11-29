@@ -196,6 +196,8 @@ Package import paths such as `yale-ui-cl/tabs` are unchanged, because build entr
 
 UICL ships no page or section layouts; how a page is laid out is up to whoever builds it. To keep pages built with UICL lined up, wrap content in `ycl-container`. Its spacing comes from the spacing tokens: it centers the content, caps it at a layout width (`width="site"` by default, or `content`, `highlight`, `max` or `full`), pads the sides with the responsive site gutter, and with `spacing="section"` adds the page section spacing above and below. `gutter="none"` drops the side padding for a container nested in another.
 
+Full-width pieces such as banners, the site header and the site footer go outside the container, not inside it. A container caps whatever it holds at its width and adds its gutter, so a banner placed inside it loses its edge-to-edge look.
+
 ```html
 <ycl-container width="content" spacing="section">
   <ycl-heading level="2">Admissions</ycl-heading>
