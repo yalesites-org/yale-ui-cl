@@ -107,6 +107,12 @@ ycl-text-with-image picture[slot="image"] img {
   margin-inline: auto;
 }
 
+/* A grid column won't shrink below its content's longest word, so a long web address would widen the
+   page. min-width: 0 lets the columns fit and the word break, as YaleSites does for grid children. */
+.text-with-image__inner > * {
+  min-width: 0;
+}
+
 :host(ycl-text-with-image[width="highlight"]) .text-with-image__inner {
   --component-width: var(--size-component-layout-width-highlight);
 }
