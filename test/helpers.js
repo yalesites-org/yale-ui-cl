@@ -58,3 +58,13 @@ export const atLeast = (px) => matchMedia(`(min-width: ${px}px)`).matches;
 export const pageSection = () => (atLeast(992) ? rem(4) : rem(2.5));
 // --size-spacing-site-gutter.
 export const gutter = () => rem(atLeast(1400) ? 4 : atLeast(1200) ? 2.5 : atLeast(992) ? 2 : atLeast(768) ? 1.5 : 1);
+
+// Resolves any CSS color to the rgb() string getComputedStyle reports.
+export function rgb(color) {
+	const probe = document.createElement("span");
+	probe.style.color = color;
+	document.body.append(probe);
+	const value = getComputedStyle(probe).color;
+	probe.remove();
+	return value;
+}
