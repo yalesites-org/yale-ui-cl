@@ -11,7 +11,7 @@ checkboxTemplate.innerHTML = `
 
 // One checkbox; group several inside a <fieldset> with a <legend>, as the Twig template does.
 /**
- * A form-associated checkbox with its label. Group several inside a `<fieldset>` with a `<legend>`.
+ * A form-associated checkbox with its label. Group several inside a `fieldset` element with a `legend`.
  * @attr {boolean} checked - Whether the box is checked.
  * @attr {boolean} disabled - Disables the checkbox.
  * @attr {boolean} required - The box must be checked for the form to submit.
