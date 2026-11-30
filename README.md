@@ -90,6 +90,12 @@ Each component directory holds the component class, its CSS, its stories (`*.sto
 
 `postcss/lock-tokens.js` replaces most token references in component CSS with literal values at build time, so a page cannot restyle components by redefining tokens. Tokens listed in its `THEMEABLE` set stay as `var()` with the resolved value as a fallback.
 
+### Tokens version
+
+- **Pin:** `@yalesites-org/tokens` uses a tilde range on the minor YaleSites uses (1.40), so `npm install` only takes patch releases. Don't switch to a caret: tokens has shipped renames in patch releases (1.40.2).
+- **Check:** `src/tokens.test.js` checks the pin. It also fails when component CSS reads a custom property, with no fallback, that neither the tokens nor this repo defines.
+- **Upgrade:** change the range in `package.json`, run `npm install` and `npm test`, then compare the stories with the published `main` Storybook.
+
 `index.html` is not part of Storybook. It is a plain page that loads `src/main.js` and shows the components with their slots and attributes. Use it for manual smoke testing with `npm run dev`.
 
 ## Theming
@@ -176,6 +182,12 @@ purple visited colors fall short of 4.5:1 there. If you change the
 palette, keep each color's contrast with that text at 4.5:1 or more. The Storybook
 "Tokens/Theme Builder" story previews a palette on a set of components.
 
+To see any story in another YaleSites palette, use the palette switcher (the paint-brush
+**Palette** menu) in the Storybook toolbar. It lists every palette by the name editors see in
+YaleSites site settings, read from `@yalesites-org/tokens`, and repaints the current story without
+a reload. The choice stays as you move between stories. Storybook starts on Old Blues, the
+components' default, so stories and their tests render as before.
+
 Other design tokens (`--color-blue-yale` and so on) are locked into the component styles at build
 time, so redefining them on a page doesn't restyle components; only the `--color-theme-*`
 properties and the themeable text, heading, background and link colors do.
@@ -236,3 +248,7 @@ The `variation` attribute on `ycl-quick-links`, `ycl-page-title` and `ycl-text` 
 | Per-component entry | `yale-ui-cl/reference-card` | `yale-ui-cl/content-card` |
 
 The old tag, export, and entry names were removed, not aliased.
+
+## License
+
+UICL is released under the [MIT License](LICENSE). It is meant to be loaded from public npm and CDNs by any YaleSites site or Yale team, so it needs a license that lets anyone use, copy and change it; `UNLICENSED` would grant nobody those rights, and license scanners would flag it. MIT is short, widely recognized and accepted by those scanners.
