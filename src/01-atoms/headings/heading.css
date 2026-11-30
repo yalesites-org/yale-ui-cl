@@ -97,6 +97,13 @@
   color: inherit;
 }
 
+/* break-word doesn't shrink an element's minimum width, so in a flex or grid row the heading would
+   keep a long word's width and overflow its column. min-width: 0 lets it shrink to the column, as
+   YaleSites' grid children do; the word then breaks there. */
+:host(ycl-heading) {
+  min-width: 0;
+}
+
 /* The Twig atom leaves the prefix unstyled; this follows the page title / content card
    eyebrow treatment (uppercase, brown-gray) at a size relative to the heading. */
 .heading__prefix {

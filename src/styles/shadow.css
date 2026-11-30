@@ -11,6 +11,9 @@
 @layer reset {
   :host {
     box-sizing: border-box;
+    /* The body's overflow-wrap (typography.css) only reaches a component when the page loads
+       yale-ui-cl.css, so each host sets it too; it inherits into shadow and slotted text. */
+    overflow-wrap: break-word;
   }
 
   *,
