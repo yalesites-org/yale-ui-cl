@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { defineConfig } from "vite";
+import noProArtwork from "./plugins/no-pro-artwork.js";
 import lockTokens from "./postcss/lock-tokens.js";
 
 // One ES entry per component module, named after the tag of the class the file is named for
@@ -25,6 +26,7 @@ function componentEntries() {
 // then adds the standalone full-library bundle (ES + UMD) and the document stylesheet alongside
 // them. UMD can't have multiple entries, hence two passes. See the "build" script.
 export default defineConfig(({ mode }) => ({
+	plugins: [noProArtwork()],
 	css: {
 		postcss: {
 			plugins: [lockTokens()],
