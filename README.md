@@ -188,6 +188,13 @@ YaleSites site settings, read from `@yalesites-org/tokens`, and repaints the cur
 a reload. The choice stays as you move between stories. Storybook starts on Old Blues, the
 components' default, so stories and their tests render as before.
 
+The switcher also copies the color changes YaleSites makes for particular components in some
+palettes, so a story is closer to the YaleSites block. On Onha, for example, callouts, banners and
+several other blocks swap the palette's second and fifth colors, so `secondary` shows gray and
+`accent-2` green. These swaps live only in Storybook (`PALETTE_SWAPS` in
+`.storybook/palettes.js`); a page that sets the `--color-theme-*` properties itself gets the
+palette's colors in order.
+
 Other design tokens (`--color-blue-yale` and so on) are locked into the component styles at build
 time, so redefining them on a page doesn't restyle components; only the `--color-theme-*`
 properties and the themeable text, heading, background and link colors do.
