@@ -8,6 +8,10 @@
   color: var(--color-heading);
   font: var(--font-style-heading-h2-yale-new);
   font-variant-numeric: oldstyle-nums;
+  /* A word longer than the line (a pasted URL, a long compound) breaks instead of making the page
+     scroll sideways, as YaleSites' heading does. break-word rather than anywhere leaves the
+     min-content width alone, so normal headings size and wrap exactly as before. */
+  overflow-wrap: break-word;
 }
 
 /* In a component's named slot the heading takes that component's color, as a plain hN would,
@@ -95,6 +99,13 @@
   margin: 0;
   font: inherit;
   color: inherit;
+}
+
+/* break-word doesn't shrink an element's minimum width, so in a flex or grid row the heading would
+   keep a long word's width and overflow its column. min-width: 0 lets it shrink to the column, as
+   YaleSites' grid children do; the word then breaks there. */
+:host(ycl-heading) {
+  min-width: 0;
 }
 
 /* The Twig atom leaves the prefix unstyled; this follows the page title / content card
