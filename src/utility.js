@@ -7,6 +7,13 @@ export function addVariant(classNames, componentObject, componentName) {
 	variants.forEach((c) => {componentObject.classList.add(componentName + "--" + c)});
 };
 
+// Gives a host its default role as a role attribute, where axe can see it (a role set only through
+// ElementInternals is invisible to the a11y checks). A role the author set is left alone. Call it
+// from connectedCallback or later: a constructor may not add attributes.
+export function setHostRole(host, role) {
+	if (!host.hasAttribute("role")) host.setAttribute("role", role);
+}
+
 // Whether a slot has real content. Flattened, so a slot forwarded from a wrapping component counts
 // only for what it carries, and whitespace-only text (template formatting) doesn't count. A slot's
 // own fallback children don't count either: flattening an unassigned slot would return them.
