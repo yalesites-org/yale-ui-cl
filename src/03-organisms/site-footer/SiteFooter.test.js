@@ -105,6 +105,14 @@ describe("ycl-site-footer", () => {
 		expect(columns()).toBe(2);
 	});
 
+	it("gives the text the full width when there are no footer links", async () => {
+		const element = mount(`<ycl-site-footer style="width: 1280px"><p>Text</p></ycl-site-footer>`);
+		await settle();
+		const primary = region(element, "primary");
+		expect(getComputedStyle(primary).gridTemplateColumns.split(" ").length).toBe(1);
+		expect(region(element, "brand").getBoundingClientRect().width).toBe(primary.getBoundingClientRect().width);
+	});
+
 	it("meets WCAG AA contrast for its text and links", () => {
 		const element = mount(`<ycl-site-footer></ycl-site-footer>`);
 		const background = getComputedStyle(shadowOf(element).querySelector("footer")).backgroundColor;

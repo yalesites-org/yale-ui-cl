@@ -105,7 +105,8 @@
 
 /* 768px is --break-m; custom properties can't be used in container queries. */
 @container (min-width: 768px) {
-  .site-footer__primary {
+  /* Two columns only when there are footer links; otherwise the text keeps the full width. */
+  .site-footer__primary:has(> .site-footer__links:not([hidden])) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 }

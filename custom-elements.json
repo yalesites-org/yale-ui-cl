@@ -4204,7 +4204,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The Yale site footer. The Yale wordmark, the accessibility and privacy links and the copyright line are always shown;\neverything else is optional. It renders its own <footer> landmark, so use it as the page footer rather than inside\nanother <footer>, in a block-level, full-width context (its layout follows its own width).",
+          "description": "The Yale site footer. The Yale wordmark, the accessibility and privacy links and the copyright line are always shown;\neverything else is optional. It renders its own `footer` landmark, so use it as the page footer rather than inside\nanother `footer` element, in a block-level, full-width context (its layout follows its own width).",
           "name": "SiteFooter",
           "slots": [
             {

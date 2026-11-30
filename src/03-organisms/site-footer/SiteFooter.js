@@ -33,8 +33,8 @@ siteFooterTemplate.innerHTML = `
 
 /**
  * The Yale site footer. The Yale wordmark, the accessibility and privacy links and the copyright line are always shown;
- * everything else is optional. It renders its own <footer> landmark, so use it as the page footer rather than inside
- * another <footer>, in a block-level, full-width context (its layout follows its own width).
+ * everything else is optional. It renders its own `footer` landmark, so use it as the page footer rather than inside
+ * another `footer` element, in a block-level, full-width context (its layout follows its own width).
  * @attr {string} accessibility-href - Accessibility link target. Defaults to Yale's accessibility page; empty uses the default.
  * @attr {string} privacy-href - Privacy link target. Defaults to Yale's privacy statement; empty uses the default.
  * @slot - Free content beside the wordmark, such as an address or a short paragraph.
