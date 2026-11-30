@@ -145,4 +145,34 @@ describe("ycl-banner-content", () => {
 		expect(first.top).toBeGreaterThanOrEqual(text.bottom);
 		expect(Math.abs(first.left - text.left)).toBeLessThan(2);
 	});
+
+	// Every placement x alignment x width cell, so a rule that fixes one cell cannot quietly break
+	// another. Stacked actions sit 24px under the text; side-by-side actions sit past the text.
+	const cells = [];
+	for (const placement of ["contained", "full"])
+		for (const alignment of ["", "left", "center", "right"])
+			for (const width of [360, 768, 991, 992, 1440]) cells.push([placement, alignment, width]);
+
+	it.each(cells)("lays out %s placement, alignment '%s' at %ipx", async (placement, alignment, width) => {
+		await page.viewport(width, 900);
+		const attr = alignment ? ` button-alignment="${alignment}"` : "";
+		const element = mount(markup(` placement="${placement}"${attr}`));
+		await settle();
+		const text = part(element, ".banner-content__text").getBoundingClientRect();
+		const first = element.querySelector('[slot="actions"]').getBoundingClientRect();
+		const last = [...element.querySelectorAll('[slot="actions"]')].pop().getBoundingClientRect();
+		const effective = alignment || (placement === "full" ? "right" : "left");
+		const beside = placement === "full" && width >= 992 && effective !== "left";
+		if (beside) {
+			expect(first.left).toBeGreaterThanOrEqual(text.right);
+			return;
+		}
+		expect(Math.round(first.top - text.bottom)).toBe(24);
+		const inner = part(element, ".banner-content__inner").getBoundingClientRect();
+		const stackedFull = placement === "full" && width < 992;
+		const align = stackedFull && effective !== "left" ? "left" : effective;
+		if (align === "left") expect(Math.abs(first.left - text.left)).toBeLessThan(2);
+		if (align === "right") expect(inner.right - last.right).toBeLessThan(first.left - inner.left);
+		if (align === "center") expect(Math.abs(first.left - inner.left - (inner.right - last.right))).toBeLessThan(2);
+	});
 });
