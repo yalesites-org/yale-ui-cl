@@ -129,7 +129,8 @@
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: var(--size-spacing-5);
+    /* Row gap only applies when left-aligned actions wrap under the text; it matches the stacked layouts. */
+    gap: var(--size-spacing-6) var(--size-spacing-5);
     padding-block: var(--size-spacing-5);
   }
 

@@ -127,6 +127,15 @@ describe("ycl-banner-content", () => {
 		expect(first.top).toBeGreaterThanOrEqual(text.bottom);
 	});
 
+	it("leaves 24px between the text and left-aligned full-width actions on their own row", async () => {
+		await page.viewport(1200, 800);
+		const element = mount(markup(' placement="full" button-alignment="left"'));
+		await settle();
+		const text = part(element, ".banner-content__text").getBoundingClientRect();
+		const actions = part(element, ".banner-content__actions").getBoundingClientRect();
+		expect(Math.round(actions.top - text.bottom)).toBe(24);
+	});
+
 	it.each(["", ' button-alignment="right"', ' button-alignment="center"'])("lines stacked full-width actions up with the text at 768px (%s)", async (attr) => {
 		await page.viewport(768, 800);
 		const element = mount(markup(` placement="full"${attr}`));
