@@ -5,6 +5,8 @@
 // equivalent) are redrawn here from Free shapes instead: the Free regular circle ring and the
 // glyph cut out of the Free solid icon, a ring traced inside the Free solid triangle, and a
 // hand-drawn 48-unit X, so they keep the sprite's outline look without copying Pro artwork.
+// License credit for these icons; keep it a /*! */ legal comment so it ships (see vite.config.js).
+/*! Font Awesome Free 6 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0) Copyright Fonticons, Inc. */
 export const icons = {
 	"angle-down": { viewBox: "0 0 448 512", path: "M201.4 374.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 306.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z" },
 	"angle-right": { viewBox: "0 0 320 512", path: "M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z" },
