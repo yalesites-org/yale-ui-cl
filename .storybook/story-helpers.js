@@ -2,11 +2,30 @@
 
 // Serializes an attribute map for a start tag, each attribute with a leading space.
 // Unset values (undefined, null, false, '') are left off; true writes a bare attribute.
+// Functions (the on<Event> action handlers Storybook adds to args) are left off too, or their
+// source would print as an attribute.
 export const attrs = (map) =>
   Object.entries(map)
-    .filter(([, value]) => value !== undefined && value !== null && value !== false && value !== '')
+    .filter(
+      ([, value]) =>
+        value !== undefined && value !== null && value !== false && value !== '' && typeof value !== 'function',
+    )
     .map(([name, value]) => (value === true ? ` ${name}` : ` ${name}="${value}"`))
     .join('');
+
+// Turns a story's markup into a live element listening for each event in handlers (event name ->
+// the on<Event> arg Storybook fills with that event's action), so the Actions panel logs them.
+// html must have exactly one root element; anything else is a mistake in the story, so it throws.
+export const listening = (html, handlers) => {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  if (template.content.childElementCount !== 1) throw new Error('listening() needs markup with exactly one root element');
+  const element = template.content.firstElementChild;
+  for (const [type, handler] of Object.entries(handlers)) {
+    if (typeof handler === 'function') element.addEventListener(type, handler);
+  }
+  return element;
+};
 
 const documented = (category, description, extra) => ({
   description,
