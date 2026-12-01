@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as previewModule from "../.storybook/preview.js";
 
 // Every component stories file (atoms and up), imported for real so their component modules
@@ -35,12 +35,25 @@ const clearControls = (args, argTypes) =>
 		}),
 	);
 
-const renderStory = (meta, story, args, argTypes) => {
+// What the story's render returns (a string or a live element), as Storybook would call it.
+const renderRaw = (meta, story, args, argTypes) => {
 	const render = story.render ?? meta.render;
 	if (!render) return "";
 	const mapped = mapArgs(args, argTypes);
-	const result = render(mapped, { args: mapped, argTypes });
+	return render(mapped, { args: mapped, argTypes });
+};
+
+const renderStory = (meta, story, args, argTypes) => {
+	const result = renderRaw(meta, story, args, argTypes);
 	return result instanceof Node ? result.outerHTML : String(result);
+};
+
+// The arg Storybook's web-components framework fills with an event's action handler, named the
+// way it names them from the custom elements manifest (input -> onInput, ycl-page-change ->
+// onYclPageChange).
+const actionArg = (eventName) => {
+	const camel = eventName.replace(/[-_:.\s]+(.)?/g, (_match, chr) => (chr ? chr.toUpperCase() : ""));
+	return `on${camel.charAt(0).toUpperCase()}${camel.slice(1)}`;
 };
 
 const kebab = (name) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
@@ -121,6 +134,34 @@ describe("stories", () => {
 				}
 				expect(problems).toEqual([]);
 			});
+
+			// Storybook passes each event's action handler as a hidden on<Event> arg (input -> onInput,
+			// ycl-page-change -> onYclPageChange); none of them belong in the markup, or the handler's
+			// source prints next to the component.
+			it("leaves event handler args out of the markup", () => {
+				const handler = () => "storybook-action-handler";
+				const events = Object.entries(argTypes)
+					.filter(([, argType]) => argType?.table?.category === "Events")
+					.map(([key, argType]) => actionArg(argType.name ?? key));
+				const withHandlers = { ...args, ...Object.fromEntries(events.map((key) => [key, handler])) };
+				const html = renderStory(meta, story, withHandlers, argTypes);
+				expect(html).not.toContain("storybook-action-handler");
+			});
+		});
+	});
+
+	// The Actions panel only logs an event when the story hands Storybook's action handler to the
+	// element, so these stories return a live element listening with their event args.
+	describe.each(["./01-atoms/checkbox/Checkbox.stories.js", "./01-atoms/radio/Radio.stories.js"])("%s Default", (path) => {
+		it("passes its input and change events to the event args", () => {
+			const { default: meta, Default } = modules[path];
+			const handlers = { onInput: vi.fn(), onChange: vi.fn() };
+			const element = renderRaw(meta, Default, { ...meta.args, ...handlers }, meta.argTypes);
+			expect(element).toBeInstanceOf(Node);
+			element.dispatchEvent(new Event("input", { bubbles: true }));
+			element.dispatchEvent(new Event("change", { bubbles: true }));
+			expect(handlers.onInput).toHaveBeenCalledOnce();
+			expect(handlers.onChange).toHaveBeenCalledOnce();
 		});
 	});
 
