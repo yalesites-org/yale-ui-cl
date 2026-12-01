@@ -81,6 +81,10 @@ describe.each([
 		expect(text).toContain("Mallory");
 		expect(text).toContain("YaleNew");
 	});
+
+	it("gives the example button Yale's default corners", () => {
+		expect(text).not.toMatch(/<ycl-button[^>]*\bradius=/);
+	});
 });
 
 it("README says why UICL is published to npm", () => {

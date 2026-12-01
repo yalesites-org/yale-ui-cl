@@ -25,7 +25,7 @@ Add one stylesheet and one script from the jsDelivr CDN. `@1` gets the latest 1.
 Then use the tags:
 
 ```html
-<ycl-button variant="filled" radius="soft" href="https://www.yale.edu">Visit Yale</ycl-button>
+<ycl-button variant="filled" href="https://www.yale.edu">Visit Yale</ycl-button>
 ```
 
 To load only some components, keep the stylesheet and swap the full bundle for one script per component. The file name is the tag with the `ycl-` prefix removed:
