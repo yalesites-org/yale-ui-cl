@@ -239,6 +239,12 @@ ycl-text-with-image picture[slot="image"] img {
   gap: var(--size-spacing-5);
 }
 
+/* A start-aligned column item is as wide as its longest word, so a long text link (a web address)
+   would overflow; capping it at the column lets the word break. */
+.text-with-image__ctas ::slotted(*) {
+  max-width: 100%;
+}
+
 /* Image and caption. */
 .text-with-image__image .figure {
   margin: 0;

@@ -1,6 +1,9 @@
 /* Custom elements default to display: inline. The Twig version stays hidden until JS runs; a
    custom element only renders once its script has defined it, so that guard isn't needed. */
 :host(ycl-read-time) {
+  /* A control keeps its label's width in a tight flex row, instead of the min-width: 0 that
+     content hosts get from the shared shadow styles. */
+  min-width: auto;
   display: block;
 }
 
