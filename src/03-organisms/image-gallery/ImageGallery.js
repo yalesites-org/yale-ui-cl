@@ -220,9 +220,9 @@ export class ImageGallery extends HTMLElement {
 	// Steps past either end wrap round to the other.
 	#show(index) {
 		const count = this.#items.length;
-		// The caption's children are replaced below, which would drop focus to the page and end the
-		// arrow keys. Park focus on the Next button first.
-		const caption = this.#viewer.querySelector(".viewer__caption-text");
+		// The caption's heading and text are replaced below, which would drop focus to the page and end
+		// the arrow keys. Park focus on the Next button first.
+		const caption = this.#viewer.querySelector(".viewer__caption");
 		if (caption.contains(this.#shadow.activeElement)) this.#viewer.querySelector(".viewer__next").focus();
 		this.#index = ((index % count) + count) % count;
 		// A copy, so the grid keeps its own. The grid's crop does not apply to the full view, and the

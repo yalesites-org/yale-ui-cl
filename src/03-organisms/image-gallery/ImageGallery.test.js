@@ -303,6 +303,18 @@ describe("ycl-image-gallery", () => {
 			expect(shadowOf(gallery).activeElement).toBe(next(gallery));
 		});
 
+		it("keeps focus in the viewer when the photo changes while the caption heading has focus", () => {
+			const gallery = mount(rich());
+			triggers(gallery)[0].click();
+			const heading = shadowOf(gallery).querySelector(".viewer__caption-heading h2");
+			heading.focus();
+			expect(shadowOf(gallery).activeElement).toBe(heading);
+			key(heading, "ArrowRight");
+			expect(shadowOf(gallery).activeElement).toBe(next(gallery));
+			key(next(gallery), "ArrowRight");
+			expect(pager(gallery)).toBe("3 / 3");
+		});
+
 		it("wraps around at both ends", () => {
 			const gallery = mount(markup("interactive"));
 			triggers(gallery)[2].click();
