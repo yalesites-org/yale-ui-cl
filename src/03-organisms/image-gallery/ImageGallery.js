@@ -112,6 +112,11 @@ export class ImageGallery extends HTMLElement {
 		}));
 		if (this.interactive) this.#ensureViewer();
 		else this.#removeViewer();
+		// An open viewer still shows the old children: close it if none are left, else refresh it.
+		if (this.#viewer?.open) {
+			if (this.#items.length) this.#show(Math.min(this.#index, this.#items.length - 1));
+			else this.#viewer.close();
+		}
 	}
 
 	#ensureViewer() {

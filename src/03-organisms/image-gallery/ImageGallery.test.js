@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ImageGallery } from "./ImageGallery.js";
 import "../../02-molecules/image/ImageBlock.js";
-import { mount, settle, shadowOf } from "../../../test/helpers.js";
+import { atLeast, mount, settle, shadowOf } from "../../../test/helpers.js";
 
 const items = (gallery) => [...shadowOf(gallery).querySelectorAll(".gallery__item")];
 const triggers = (gallery) => [...shadowOf(gallery).querySelectorAll(".gallery__trigger")];
@@ -51,6 +51,17 @@ describe("ycl-image-gallery", () => {
 		expect(ImageGallery.observedAttributes).toContain("narrow");
 	});
 
+	it("lays out 2, 3 or 4 columns by width, and always 2 when narrow", () => {
+		const tracks = (gallery) => getComputedStyle(shadowOf(gallery).querySelector("ul")).gridTemplateColumns.split(" ").length;
+		const wide = atLeast(992) ? 4 : atLeast(768) ? 3 : 2;
+		const gallery = mount(markup());
+		expect(tracks(gallery)).toBe(wide);
+		gallery.toggleAttribute("narrow", true);
+		expect(tracks(gallery)).toBe(2);
+		gallery.toggleAttribute("narrow", false);
+		expect(tracks(gallery)).toBe(wide);
+	});
+
 	it("hides captions under the thumbnails", () => {
 		const gallery = mount(markup());
 		expect(getComputedStyle(gallery.children[1]).getPropertyValue("--image-block-caption-display").trim()).toBe("none");
@@ -62,6 +73,27 @@ describe("ycl-image-gallery", () => {
 			expect(triggers(gallery)).toHaveLength(3);
 			expect(triggers(gallery).every((b) => b.getAttribute("aria-haspopup") === "dialog")).toBe(true);
 			expect(modal(gallery).open).toBe(false);
+		});
+
+		it("keeps the open viewer in step when the children change", async () => {
+			const gallery = mount(markup("interactive"));
+			triggers(gallery)[2].click();
+			expect(pager(gallery)).toBe("3 / 3");
+			gallery.children[2].remove();
+			await settle();
+			expect(modal(gallery).open).toBe(true);
+			expect(pager(gallery)).toBe("2 / 2");
+			expect(viewerImage(gallery).getAttribute("alt")).not.toBe("Gate");
+		});
+
+		it("closes the open viewer when every child is removed", async () => {
+			const gallery = mount(markup("interactive"));
+			triggers(gallery)[0].click();
+			const done = closed(modal(gallery));
+			gallery.replaceChildren();
+			await done;
+			expect(modal(gallery).open).toBe(false);
+			expect(document.body.style.overflow).toBe("");
 		});
 
 		it("gives the page its scroll back when the gallery leaves the page while open", () => {
