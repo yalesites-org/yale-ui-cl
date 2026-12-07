@@ -80,7 +80,7 @@ describe("ycl-image-gallery", () => {
 
 		it("uses the arrows icon, gray on a white circle", () => {
 			const icon = triggers(mount(markup("interactive")))[0].querySelector(".gallery__expand");
-			const arrows = new DOMParser().parseFromString(iconSvg("arrows-maximize"), "image/svg+xml").querySelector("path");
+			const arrows = new DOMParser().parseFromString(iconSvg("maximize"), "image/svg+xml").querySelector("path");
 			expect(arrows).not.toBeNull();
 			expect(icon.querySelector("path").getAttribute("d")).toBe(arrows.getAttribute("d"));
 			expect(componentStyles).toMatch(/\.gallery__expand\s*\{[^}]*background-color: (?:var\(--color-basic-white\)|hsl\(0, 0%, 100%\))/);
@@ -106,11 +106,27 @@ describe("ycl-image-gallery", () => {
 			expect(componentStyles).toMatch(/\.gallery__trigger:hover::after,\s*\.gallery__trigger:focus-visible::after\s*\{\s*opacity: 1;/);
 		});
 
-		it("keeps the focus outline outside the dimmed photo", () => {
+		it("keeps the focus outline outside the dimmed photo", async () => {
 			const gallery = mount(markup("interactive"));
 			const trigger = triggers(gallery)[0];
-			trigger.focus();
-			if (trigger.matches(":focus-visible")) expect(getComputedStyle(trigger).outlineStyle).toBe("solid");
+			await userEvent.tab();
+			expect(trigger.matches(":focus-visible")).toBe(true);
+			expect(getComputedStyle(trigger).outlineStyle).toBe("solid");
+		});
+
+		it("gives the page its scroll back when the gallery leaves the page while open", () => {
+			const gallery = mount(markup("interactive"));
+			triggers(gallery)[0].click();
+			expect(document.body.style.overflow).toBe("hidden");
+			gallery.remove();
+			expect(document.body.style.overflow).toBe("");
+		});
+
+		it("gives the page its scroll back when interactive is removed while open", () => {
+			const gallery = mount(markup("interactive"));
+			triggers(gallery)[0].click();
+			gallery.removeAttribute("interactive");
+			expect(document.body.style.overflow).toBe("");
 		});
 
 		it("opens when the image itself is clicked, as a mouse does", () => {
