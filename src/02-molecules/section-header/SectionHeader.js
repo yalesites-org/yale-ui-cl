@@ -3,9 +3,12 @@ import componentStyles from "./section-header.css?inline";
 import "../../01-atoms/headings/Heading.js";
 import "../../01-atoms/text-link/Link.js";
 
-// Whitespace-only text (template formatting) doesn't count as content.
+// Whitespace-only text (template formatting) and empty wrapper elements don't count as content.
+// An element counts when it has text or is media.
 const hasContent = (slot) => slot.assignedNodes({ flatten: true })
-	.some((node) => node.nodeType === Node.ELEMENT_NODE || node.textContent.trim());
+	.some((node) => (node.nodeType === Node.ELEMENT_NODE
+		? node.textContent.trim() || node.matches("img, svg, picture")
+		: node.textContent.trim()));
 
 const sectionHeaderTemplate = document.createElement("template");
 sectionHeaderTemplate.innerHTML = `

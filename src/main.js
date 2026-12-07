@@ -59,3 +59,4 @@ export { Tabs, Tab } from "./03-organisms/tabs/Tabs.js";
 export { Calendar, CalendarEvent } from "./03-organisms/calendar/Calendar.js";
 export { QuickLinks } from "./02-molecules/quick-links/QuickLinks.js";
 export { NavMenu, NavMenuItem } from "./02-molecules/nav-menu/NavMenu.js";
+export { SectionHeader } from "./02-molecules/section-header/SectionHeader.js";

@@ -44,6 +44,14 @@ describe("ycl-section-header", () => {
 		expect(link(element).hidden).toBe(true);
 	});
 
+	it("treats empty wrapper elements as no content", async () => {
+		const element = mount(`<ycl-section-header link-href="/all"><span></span><span slot="text"> </span><span slot="link"></span></ycl-section-header>`);
+		await settle();
+		expect(heading(element).hidden).toBe(true);
+		expect(link(element).hidden).toBe(true);
+		expect(part(element, ".section-header__text").hidden).toBe(true);
+	});
+
 	it("sets the heading level by attribute, defaulting to 2", () => {
 		const element = mount(`<ycl-section-header>Events</ycl-section-header>`);
 		expect(heading(element).getAttribute("level")).toBe("2");
