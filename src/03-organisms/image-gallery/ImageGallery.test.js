@@ -72,12 +72,12 @@ describe("ycl-image-gallery", () => {
 		// A test cannot resize the viewport inside a closed shadow root, so the rules are read from the source.
 		it("leaves 64px under the heading from 992px up and 40px below it", () => {
 			expect(componentStyles).toMatch(/ycl-heading\s*\{[^}]*margin-bottom: (?:var\(--size-spacing-10\)|4rem|64px)/);
-			expect(componentStyles).toMatch(/@media \(max-width: 61\.99rem\)\s*\{\s*ycl-heading\s*\{[^}]*margin-bottom: (?:var\(--size-spacing-8\)|2\.5rem|40px)/);
+			expect(componentStyles).toMatch(/@media \(max-width: 991\.95px\)\s*\{\s*ycl-heading\s*\{[^}]*margin-bottom: (?:var\(--size-spacing-8\)|2\.5rem|40px)/);
 		});
 
 		it("keeps the viewer's phone layout at 47.99rem, apart from the heading gap", () => {
 			expect(componentStyles).toMatch(/@media \(max-width: 47\.99rem\)\s*\{\s*\.viewer\[open\]/);
-			expect(componentStyles).not.toMatch(/@media \(max-width: 61\.99rem\)\s*\{\s*\.viewer\[open\]/);
+			expect(componentStyles).not.toMatch(/@media \(max-width: 991\.95px\)\s*\{\s*\.viewer\[open\]/);
 		});
 
 		it("shows no heading unless one is set", () => {
@@ -147,7 +147,7 @@ describe("ycl-image-gallery", () => {
 
 		it("uses the arrows icon, gray on a white circle", () => {
 			const icon = triggers(mount(markup("interactive")))[0].querySelector(".gallery__expand");
-			const arrows = new DOMParser().parseFromString(iconSvg("arrows-maximize"), "image/svg+xml").querySelector("path");
+			const arrows = new DOMParser().parseFromString(iconSvg("maximize"), "image/svg+xml").querySelector("path");
 			expect(arrows).not.toBeNull();
 			expect(icon.querySelector("path").getAttribute("d")).toBe(arrows.getAttribute("d"));
 			expect(componentStyles).toMatch(/\.gallery__expand\s*\{[^}]*background-color: (?:var\(--color-basic-white\)|hsl\(0, 0%, 100%\))/);
@@ -173,11 +173,27 @@ describe("ycl-image-gallery", () => {
 			expect(componentStyles).toMatch(/\.gallery__trigger:hover::after,\s*\.gallery__trigger:focus-visible::after\s*\{\s*opacity: 1;/);
 		});
 
-		it("keeps the focus outline outside the dimmed photo", () => {
+		it("keeps the focus outline outside the dimmed photo", async () => {
 			const gallery = mount(markup("interactive"));
 			const trigger = triggers(gallery)[0];
-			trigger.focus();
-			if (trigger.matches(":focus-visible")) expect(getComputedStyle(trigger).outlineStyle).toBe("solid");
+			await userEvent.tab();
+			expect(trigger.matches(":focus-visible")).toBe(true);
+			expect(getComputedStyle(trigger).outlineStyle).toBe("solid");
+		});
+
+		it("gives the page its scroll back when the gallery leaves the page while open", () => {
+			const gallery = mount(markup("interactive"));
+			triggers(gallery)[0].click();
+			expect(document.body.style.overflow).toBe("hidden");
+			gallery.remove();
+			expect(document.body.style.overflow).toBe("");
+		});
+
+		it("gives the page its scroll back when interactive is removed while open", () => {
+			const gallery = mount(markup("interactive"));
+			triggers(gallery)[0].click();
+			gallery.removeAttribute("interactive");
+			expect(document.body.style.overflow).toBe("");
 		});
 
 		it("opens when the image itself is clicked, as a mouse does", () => {
@@ -254,14 +270,49 @@ describe("ycl-image-gallery", () => {
 			expect(shadowOf(gallery).querySelector(".viewer__caption h2")).not.toBeNull();
 		});
 
-		it("expands a collapsed caption when focus moves to a link in it", () => {
+		it("expands a collapsed caption when keyboard focus reaches a link in it", async () => {
 			const gallery = mount(rich(long));
 			triggers(gallery)[0].click();
 			expect(caption(gallery).classList.contains("is-expanded")).toBe(false);
-			caption(gallery).querySelector("a").dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+			const link = caption(gallery).querySelector("a");
+			for (let i = 0; i < 10 && shadowOf(gallery).activeElement !== link; i++) await userEvent.keyboard("{Tab}");
+			expect(shadowOf(gallery).activeElement).toBe(link);
 			expect(caption(gallery).classList.contains("is-expanded")).toBe(true);
 			expect(toggle(gallery).getAttribute("aria-expanded")).toBe("true");
 			expect(toggle(gallery).textContent).toBe("Show less");
+		});
+
+		it("leaves a collapsed caption alone when a mouse click focuses a link in it", () => {
+			const gallery = mount(rich(long));
+			triggers(gallery)[0].click();
+			const link = caption(gallery).querySelector("a");
+			// What a mouse press does: focus the link without the keyboard focus ring.
+			link.focus({ focusVisible: false });
+			expect(link.matches(":focus-visible")).toBe(false);
+			expect(caption(gallery).classList.contains("is-expanded")).toBe(false);
+		});
+
+		it("keeps focus in the viewer when the photo changes while a caption link has focus", () => {
+			const gallery = mount(rich());
+			triggers(gallery)[0].click();
+			caption(gallery).querySelector("a").focus();
+			key(caption(gallery).querySelector("a"), "ArrowRight");
+			expect(shadowOf(gallery).activeElement).toBe(next(gallery));
+			key(next(gallery), "ArrowRight");
+			expect(pager(gallery)).toBe("3 / 3");
+			expect(shadowOf(gallery).activeElement).toBe(next(gallery));
+		});
+
+		it("keeps focus in the viewer when the photo changes while the caption heading has focus", () => {
+			const gallery = mount(rich());
+			triggers(gallery)[0].click();
+			const heading = shadowOf(gallery).querySelector(".viewer__caption-heading h2");
+			heading.focus();
+			expect(shadowOf(gallery).activeElement).toBe(heading);
+			key(heading, "ArrowRight");
+			expect(shadowOf(gallery).activeElement).toBe(next(gallery));
+			key(next(gallery), "ArrowRight");
+			expect(pager(gallery)).toBe("3 / 3");
 		});
 
 		it("wraps around at both ends", () => {
@@ -433,6 +484,20 @@ describe("ycl-image-gallery", () => {
 			expect(modal(a).open).toBe(true);
 			expect(pager(a)).toBe("2 / 2");
 			expect(modal(b).open).toBe(false);
+			reset();
+		});
+
+		it("does not reopen the viewer when the gallery is re-inserted with the hash still set", async () => {
+			location.hash = "two";
+			const root = mount(two());
+			await settle();
+			const [a] = galleries(root);
+			expect(modal(a).open).toBe(true);
+			modal(a).close();
+			a.remove();
+			root.append(a);
+			await settle();
+			expect(modal(a).open).toBe(false);
 			reset();
 		});
 

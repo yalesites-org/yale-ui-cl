@@ -4,7 +4,7 @@ import { iconSvg } from "../../01-atoms/icons/icons.js";
 import "../../01-atoms/headings/Heading.js";
 
 // Marks a thumbnail as one that opens a larger view. Decorative: the button's name comes from the image.
-const expandIcon = iconSvg("arrows-maximize", "gallery__expand");
+const expandIcon = iconSvg("maximize", "gallery__expand");
 const galleryTemplate = document.createElement("template");
 galleryTemplate.innerHTML = `<ul class="gallery__list"></ul>`;
 
@@ -77,6 +77,7 @@ export class ImageGallery extends HTMLElement {
 	#items = [];
 	#viewer = null;
 	#bodyOverflow = "";
+	#hashChecked = false;
 	#index = 0;
 
 	static get observedAttributes() {
@@ -98,14 +99,22 @@ export class ImageGallery extends HTMLElement {
 		this.#build();
 		window.addEventListener("hashchange", this.#hashHandler);
 		// A hash already in the URL opens the viewer once the page has parsed, so every item is there.
-		if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", this.#hashHandler, { once: true });
-		else this.#openFromHash();
+		// Only the first time: the hash stays in the URL after the viewer closes, so a later re-insertion
+		// of the gallery (tabs, an accordion, a script moving it) must not reopen the viewer.
+		if (this.#hashChecked) return;
+		if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", this.#firstHashCheck, { once: true });
+		else this.#firstHashCheck();
 	}
 
 	disconnectedCallback() {
 		this.#observer.disconnect();
 		window.removeEventListener("hashchange", this.#hashHandler);
-		document.removeEventListener("DOMContentLoaded", this.#hashHandler);
+		document.removeEventListener("DOMContentLoaded", this.#firstHashCheck);
+		// An open viewer would otherwise leave the page unable to scroll.
+		if (this.#viewer?.open) {
+			this.#releaseScroll();
+			this.#viewer.close();
+		}
 	}
 
 	attributeChangedCallback(name, oldValue, newValue) {
@@ -179,8 +188,11 @@ export class ImageGallery extends HTMLElement {
 		$(".viewer__next").addEventListener("click", () => this.#show(this.#index + 1));
 		$(".viewer__close").addEventListener("click", () => this.#viewer.close());
 		$(".viewer__caption-toggle").addEventListener("click", () => this.#expandCaption(!$(".viewer__caption-text").classList.contains("is-expanded")));
-		// Tabbing to a link inside a clamped caption opens the caption so the link shows in full.
-		$(".viewer__caption-text").addEventListener("focusin", () => this.#expandCaption(true));
+		// Tabbing to a link inside a clamped caption opens the caption so the link shows in full. A mouse
+		// click must not: the caption would grow under the pointer and the click would miss the link.
+		$(".viewer__caption-text").addEventListener("focusin", (event) => {
+			if (event.target.matches(":focus-visible")) this.#expandCaption(true);
+		});
 		this.#viewer.addEventListener("close", this.#closeHandler);
 		// Fires when the dialog first opens (it has no size until then) and on every resize.
 		new ResizeObserver(() => this.#updateCaptionToggle()).observe(this.#viewer);
@@ -195,9 +207,15 @@ export class ImageGallery extends HTMLElement {
 		});
 	}
 
+	// Removing an open dialog fires no close event, so give the page its scroll back here.
 	#removeViewer() {
+		if (this.#viewer?.open) this.#releaseScroll();
 		this.#viewer?.remove();
 		this.#viewer = null;
+	}
+
+	#releaseScroll() {
+		document.body.style.overflow = this.#bodyOverflow;
 	}
 
 	#clickHandler = (event) => {
@@ -220,6 +238,11 @@ export class ImageGallery extends HTMLElement {
 
 	#hashHandler = () => this.#openFromHash();
 
+	#firstHashCheck = () => {
+		this.#hashChecked = true;
+		this.#openFromHash();
+	};
+
 	// A link to a photo is the id of its caption heading, as in YaleSites. The heading ends up in this
 	// shadow root, so the page's getElementById cannot reach it: match the id against the items instead.
 	// The component only reads the hash. It never writes or clears it.
@@ -240,6 +263,10 @@ export class ImageGallery extends HTMLElement {
 	// Steps past either end wrap round to the other.
 	#show(index) {
 		const count = this.#items.length;
+		// The caption's heading and text are replaced below, which would drop focus to the page and end
+		// the arrow keys. Park focus on the Next button first.
+		const caption = this.#viewer.querySelector(".viewer__caption");
+		if (caption.contains(this.#shadow.activeElement)) this.#viewer.querySelector(".viewer__next").focus();
 		this.#index = ((index % count) + count) % count;
 		// A copy, so the grid keeps its own. The grid's crop does not apply to the full view, and the
 		// caption moves to its own line below.
@@ -274,6 +301,8 @@ export class ImageGallery extends HTMLElement {
 	// Offer Show more only when the two-line clamp hides text. That depends on the viewer's width,
 	// so it is measured, and again whenever the viewer is resized. An open caption keeps its toggle.
 	#updateCaptionToggle() {
+		// The observer can fire once more after the viewer is removed.
+		if (!this.#viewer) return;
 		const text = this.#viewer.querySelector(".viewer__caption-text");
 		if (text.classList.contains("is-expanded")) return;
 		this.#viewer.querySelector(".viewer__caption-toggle").hidden = text.scrollHeight <= text.clientHeight;
@@ -288,7 +317,7 @@ export class ImageGallery extends HTMLElement {
 
 	// Send focus to the image that was opened, and give the page its scroll back.
 	#closeHandler = () => {
-		document.body.style.overflow = this.#bodyOverflow;
+		this.#releaseScroll();
 		this.#viewer.querySelector(".viewer__stage").replaceChildren();
 		this.#list.querySelector(`.gallery__trigger[data-index="${this.#index}"]`)?.focus();
 	};

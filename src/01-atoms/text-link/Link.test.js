@@ -45,7 +45,9 @@ describe("ycl-text-link", () => {
 describe("text-link icon wrapping", () => {
 	it("keeps the new-window icon on the same line as the last word", () => {
 		const element = mount(
-			`<div style="width: 0"><ycl-text-link href="https://example.com/" target="_blank">Read the full report</ycl-text-link></div>`,
+			// min-content rather than 0: in a zero-width column every word overflows, and overflow-wrap
+			// then breaks it inside itself, so the icon would sit after a fragment of the word.
+			`<div style="width: min-content"><ycl-text-link href="https://example.com/" target="_blank">Read the full report</ycl-text-link></div>`,
 		).firstElementChild;
 		const icon = link(element).querySelector(".fa-icon");
 		expect(icon.ariaLabel).toBe("(opens in new window)");
