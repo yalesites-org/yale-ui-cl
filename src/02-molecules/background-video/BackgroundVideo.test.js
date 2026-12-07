@@ -14,10 +14,12 @@ const reduceMotion = (reduce) =>
 const stubPlayback = () => {
 	vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function () {
 		Object.defineProperty(this, "paused", { value: false, configurable: true });
+		this.dispatchEvent(new Event("play"));
 		return Promise.resolve();
 	});
 	vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function () {
 		Object.defineProperty(this, "paused", { value: true, configurable: true });
+		this.dispatchEvent(new Event("pause"));
 	});
 };
 
@@ -66,6 +68,29 @@ describe("ycl-background-video", () => {
 		expect(button(el).getAttribute("label")).toBe("Play background video");
 		button(el).click();
 		expect(button(el).getAttribute("label")).toBe("Pause background video");
+	});
+
+	it("shows Play after the browser pauses the video on its own, such as when it is moved", () => {
+		reduceMotion(false);
+		stubPlayback();
+		const el = mount(`<ycl-background-video src="/clip.mp4"></ycl-background-video>`);
+		expect(button(el).getAttribute("label")).toBe("Pause background video");
+		// A browser pauses a media element when it leaves the document, and the element reports it.
+		el.remove();
+		HTMLMediaElement.prototype.pause.call(video(el));
+		document.body.append(el);
+		expect(button(el).getAttribute("label")).toBe("Play background video");
+		button(el).click();
+		expect(button(el).getAttribute("label")).toBe("Pause background video");
+	});
+
+	it("offers Play when the browser blocks autoplay", async () => {
+		reduceMotion(false);
+		stubPlayback();
+		HTMLMediaElement.prototype.play.mockImplementation(() => Promise.reject(new DOMException("blocked", "NotAllowedError")));
+		const el = mount(`<ycl-background-video src="/clip.mp4"></ycl-background-video>`);
+		await settle();
+		expect(button(el).getAttribute("label")).toBe("Play background video");
 	});
 
 	it("does not autoplay under reduced motion and starts on the Play control", async () => {

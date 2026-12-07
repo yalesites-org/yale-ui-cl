@@ -26,7 +26,6 @@ export class BackgroundVideo extends HTMLElement {
 	#shadow;
 	#video;
 	#control;
-	#playing = false;
 	#started = false;
 
 	static get observedAttributes() {
@@ -43,6 +42,10 @@ export class BackgroundVideo extends HTMLElement {
 		// Setting the property is what makes the video muted; the attribute alone only sets the default.
 		this.#video.muted = true;
 		this.#control.addEventListener("click", this.#toggle);
+		// The control follows what the video is really doing, not what was last asked of it. The browser
+		// pauses it on its own when it leaves the document or gets a new source.
+		this.#video.addEventListener("play", () => this.#renderControl());
+		this.#video.addEventListener("pause", () => this.#renderControl());
 		this.#renderControl();
 	}
 
@@ -66,26 +69,17 @@ export class BackgroundVideo extends HTMLElement {
 	}
 
 	#play() {
-		this.#playing = true;
-		this.#renderControl();
-		// play() rejects when the browser blocks autoplay; then the poster stays and the control offers Play.
-		Promise.resolve(this.#video.play()).catch(() => {
-			this.#playing = false;
-			this.#renderControl();
-		});
+		// play() rejects when the browser blocks autoplay or a pause interrupts it; the video's own
+		// state, not the promise, decides the control, so there is nothing to undo here.
+		Promise.resolve(this.#video.play()).catch(() => {});
 	}
 
-	#pause() {
-		this.#playing = false;
-		this.#video.pause();
-		this.#renderControl();
-	}
-
-	#toggle = () => (this.#playing ? this.#pause() : this.#play());
+	#toggle = () => (this.#video.paused ? this.#play() : this.#video.pause());
 
 	#renderControl() {
-		this.#control.setAttribute("label", this.#playing ? "Pause background video" : "Play background video");
-		this.#control.innerHTML = this.#playing ? pauseIcon : playIcon;
+		const playing = !this.#video.paused;
+		this.#control.setAttribute("label", playing ? "Pause background video" : "Play background video");
+		this.#control.innerHTML = playing ? pauseIcon : playIcon;
 	}
 }
 
