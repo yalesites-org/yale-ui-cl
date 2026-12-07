@@ -29,7 +29,7 @@ ycl-heading {
   margin-bottom: var(--size-spacing-10);
 }
 
-@media (max-width: 61.99rem) {
+@media (max-width: 991.95px) {
   ycl-heading {
     margin-bottom: var(--size-spacing-8);
   }
