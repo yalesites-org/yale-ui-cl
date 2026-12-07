@@ -65,6 +65,11 @@ export class ImageGallery extends HTMLElement {
 
 	disconnectedCallback() {
 		this.#observer.disconnect();
+		// An open viewer would otherwise leave the page unable to scroll.
+		if (this.#viewer?.open) {
+			this.#releaseScroll();
+			this.#viewer.close();
+		}
 	}
 
 	attributeChangedCallback(name, oldValue, newValue) {
@@ -132,9 +137,15 @@ export class ImageGallery extends HTMLElement {
 		});
 	}
 
+	// Removing an open dialog fires no close event, so give the page its scroll back here.
 	#removeViewer() {
+		if (this.#viewer?.open) this.#releaseScroll();
 		this.#viewer?.remove();
 		this.#viewer = null;
+	}
+
+	#releaseScroll() {
+		document.body.style.overflow = this.#bodyOverflow;
 	}
 
 	#clickHandler = (event) => {
@@ -172,6 +183,8 @@ export class ImageGallery extends HTMLElement {
 	// Offer Show more only when the two-line clamp hides text. That depends on the viewer's width,
 	// so it is measured, and again whenever the viewer is resized. An open caption keeps its toggle.
 	#updateCaptionToggle() {
+		// The observer can fire once more after the viewer is removed.
+		if (!this.#viewer) return;
 		const text = this.#viewer.querySelector(".viewer__caption-text");
 		if (text.classList.contains("is-expanded")) return;
 		this.#viewer.querySelector(".viewer__caption-toggle").hidden = text.scrollHeight <= text.clientHeight;
@@ -186,7 +199,7 @@ export class ImageGallery extends HTMLElement {
 
 	// Send focus to the image that was opened, and give the page its scroll back.
 	#closeHandler = () => {
-		document.body.style.overflow = this.#bodyOverflow;
+		this.#releaseScroll();
 		this.#viewer.querySelector(".viewer__stage").replaceChildren();
 		this.#list.querySelector(`.gallery__trigger[data-index="${this.#index}"]`)?.focus();
 	};

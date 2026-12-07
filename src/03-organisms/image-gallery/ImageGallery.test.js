@@ -64,6 +64,21 @@ describe("ycl-image-gallery", () => {
 			expect(modal(gallery).open).toBe(false);
 		});
 
+		it("gives the page its scroll back when the gallery leaves the page while open", () => {
+			const gallery = mount(markup("interactive"));
+			triggers(gallery)[0].click();
+			expect(document.body.style.overflow).toBe("hidden");
+			gallery.remove();
+			expect(document.body.style.overflow).toBe("");
+		});
+
+		it("gives the page its scroll back when interactive is removed while open", () => {
+			const gallery = mount(markup("interactive"));
+			triggers(gallery)[0].click();
+			gallery.removeAttribute("interactive");
+			expect(document.body.style.overflow).toBe("");
+		});
+
 		it("opens when the image itself is clicked, as a mouse does", () => {
 			const gallery = mount(markup("interactive"));
 			gallery.children[1].querySelector("img").dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
