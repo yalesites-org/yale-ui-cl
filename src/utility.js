@@ -7,17 +7,53 @@ export function addVariant(classNames, componentObject, componentName) {
 	variants.forEach((c) => {componentObject.classList.add(componentName + "--" + c)});
 };
 
+// Gives a host its default role as a role attribute, where axe can see it (a role set only through
+// ElementInternals is invisible to the a11y checks). A role the author set is left alone. Call it
+// from connectedCallback or later: a constructor may not add attributes.
+export function setHostRole(host, role) {
+	if (!host.hasAttribute("role")) host.setAttribute("role", role);
+}
+
+// Whether a slot has real content. Flattened, so a slot forwarded from a wrapping component counts
+// only for what it carries, and whitespace-only text (template formatting) doesn't count. A slot's
+// own fallback children don't count either: flattening an unassigned slot would return them.
+export function slotHasContent(slot) {
+	if (slot.assignedNodes().length === 0) return false;
+	return slot.assignedNodes({ flatten: true }).some(
+		(node) => node.nodeType === Node.ELEMENT_NODE || node.textContent.trim() !== ""
+	);
+}
+
+// Runs onChange(filled) now and whenever the slot gains or loses content, so empty optional parts
+// can be hidden instead of leaving stray spacing.
+export function watchSlot(slot, onChange) {
+	const update = () => onChange(slotHasContent(slot));
+	slot.addEventListener("slotchange", update);
+	update();
+}
+
 // CTA options shared by ycl-cta-link and ycl-button. Each maps to a cta.css modifier:
-// variant="filled" -> cta--filled, size="large" -> cta--large, animate="wipe" -> cta--animate-wipe,
-// radius="pill" -> cta--radius-pill. Fade is the default animation, so it needs no attribute.
-export const ctaAttributes = ["variant", "size", "animate", "radius"];
+// variant="outline" -> cta--outline, outline-weight="4" -> cta--outline-weight-4,
+// animate="wipe" -> cta--animate-wipe, radius="pill" -> cta--radius-pill. Values cta.css doesn't
+// define add no modifier, so an unknown variant falls back to the filled default and an unknown
+// weight to the 2px border. Fade is the default animation, so it needs no attribute.
+export const ctaAttributes = ["variant", "outline-weight", "animate", "radius"];
+
+const ctaVariantValues = ["filled", "outline"];
+const ctaOutlineWeights = ["1", "2", "4"];
 
 export function ctaVariants(host) {
-	const modifier = (name, prefix = "") => {
+	const modifier = (name, prefix = "", allowed = null) => {
 		const value = host.getAttribute(name);
-		return value ? prefix + value : null;
+		if (!value || (allowed && !allowed.includes(value))) return null;
+		return prefix + value;
 	};
-	return [modifier("variant"), modifier("size"), modifier("animate", "animate-"), modifier("radius", "radius-")]
+	return [
+		modifier("variant", "", ctaVariantValues),
+		modifier("outline-weight", "outline-weight-", ctaOutlineWeights),
+		modifier("animate", "animate-"),
+		modifier("radius", "radius-"),
+	]
 		.filter(Boolean)
 		.join(" ");
 }

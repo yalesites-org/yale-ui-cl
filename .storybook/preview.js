@@ -2,6 +2,7 @@
 
 import { setCustomElementsManifest } from '@storybook/web-components-vite';
 import customElements from '../custom-elements.json';
+import { DEFAULT_PALETTE, paletteGlobalType, withPalette } from './palettes.js';
 
 import ('../src/styles/base.css');
 
@@ -26,6 +27,15 @@ const preview = {
   // A Docs page for every component, built from the manifest entry for its component tag: its
   // attributes, slots and events.
   tags: ['autodocs'],
+  // A toolbar menu that repaints every story in any YaleSites palette. Storybook keeps the choice
+  // while moving between stories; it starts on Old Blues, the components' own default.
+  globalTypes: {
+    palette: paletteGlobalType,
+  },
+  initialGlobals: {
+    palette: DEFAULT_PALETTE.id,
+  },
+  decorators: [withPalette],
   parameters: {
     // Axe violations fail the story's test (npm test) instead of only being reported.
     a11y: {
@@ -36,7 +46,7 @@ const preview = {
       // keeping each file's own story order. Storybook serializes this
       // function, so it can't reference anything outside its body.
       storySort: (a, b) => {
-        const tiers = ['Introduction', 'Tokens', 'Atoms', 'Molecules', 'Organisms', 'Templates', 'Pages'];
+        const tiers = ['Introduction', 'Tokens', 'Atoms', 'Molecules', 'Organisms', 'Templates', 'Pages', 'Page examples'];
         const rank = (title) => {
           const i = tiers.indexOf(title.split('/')[0]);
           return i === -1 ? tiers.length : i;
