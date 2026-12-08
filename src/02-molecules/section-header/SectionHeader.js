@@ -3,9 +3,12 @@ import componentStyles from "./section-header.css?inline";
 import "../../01-atoms/headings/Heading.js";
 import "../../01-atoms/text-link/Link.js";
 
-// Whitespace-only text (template formatting) doesn't count as content.
+// Whitespace-only text (template formatting) and empty wrapper elements don't count as content.
+// An element counts when it has text or is media.
 const hasContent = (slot) => slot.assignedNodes({ flatten: true })
-	.some((node) => node.nodeType === Node.ELEMENT_NODE || node.textContent.trim());
+	.some((node) => (node.nodeType === Node.ELEMENT_NODE
+		? node.textContent.trim() || node.matches("img, svg, picture")
+		: node.textContent.trim()));
 
 const sectionHeaderTemplate = document.createElement("template");
 sectionHeaderTemplate.innerHTML = `
@@ -29,6 +32,7 @@ sectionHeaderTemplate.innerHTML = `
  */
 export class SectionHeader extends HTMLElement {
 	#shadow;
+	#observer;
 	static get observedAttributes() {
 		return ["level", "link-href"];
 	}
@@ -50,7 +54,18 @@ export class SectionHeader extends HTMLElement {
 		for (const slot of Object.values(this.slots)) {
 			slot.addEventListener("slotchange", () => this.#render());
 		}
+		// slotchange does not fire when text changes inside an already-slotted element.
+		this.#observer = new MutationObserver(() => this.#render());
 		this.#render();
+	}
+
+	connectedCallback() {
+		this.#observer.observe(this, { childList: true, subtree: true, characterData: true });
+		this.#render();
+	}
+
+	disconnectedCallback() {
+		this.#observer.disconnect();
 	}
 
 	attributeChangedCallback() {
