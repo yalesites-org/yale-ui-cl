@@ -22,6 +22,8 @@
   --color-link-hover: var(--color-facts-and-figures-text);
   --color-link-visited-base: var(--color-facts-and-figures-text);
   --color-link-visited-hover: var(--color-facts-and-figures-text);
+  /* The text link's descender halo, drawn in the group's background rather than the page's. */
+  --color-text-shadow: var(--color-facts-and-figures-background);
 }
 
 :host(ycl-facts-and-figures[theme="secondary"]) {

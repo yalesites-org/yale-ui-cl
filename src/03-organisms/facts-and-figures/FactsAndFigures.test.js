@@ -305,6 +305,23 @@ describe("ycl-facts-and-figures options", () => {
 			expect(getComputedStyle(anchor).color, themes[i]).toBe(textColour);
 		});
 	});
+
+	// The text link draws a halo around its descenders in --color-text-shadow, which falls back to
+	// the page background; a white halo on a dark group smears the link text.
+	it("draws a slotted text link's descender halo in the group's background colour", async () => {
+		const themes = ["primary", "secondary", "tertiary", "accent-1", "accent-2"];
+		const groups = themes.map((theme) => mount(`
+			<ycl-facts-and-figures theme="${theme}">
+				<ycl-text-link slot="link" href="https://example.com/facts">More facts</ycl-text-link>
+			</ycl-facts-and-figures>
+		`));
+		await settle();
+		groups.forEach((group, i) => {
+			const background = getComputedStyle(shadowOf(group).querySelector(".facts-and-figures")).backgroundColor;
+			const anchor = shadowOf(group.querySelector("ycl-text-link")).querySelector("a");
+			expect(getComputedStyle(anchor).textShadow, themes[i]).toContain(background);
+		});
+	});
 });
 
 describe("ycl-facts-and-figures option properties", () => {
