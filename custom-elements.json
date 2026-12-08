@@ -1836,7 +1836,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Image shown before the video loads and while it is paused."
+              "description": "Image shown before the video loads and over the video while it is paused."
             }
           ],
           "superclass": {

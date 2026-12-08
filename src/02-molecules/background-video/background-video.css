@@ -18,6 +18,17 @@
   object-fit: cover;
 }
 
+.background-video__poster {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+}
+
+.background-video__poster[hidden] {
+  display: none;
+}
+
 .background-video__content {
   position: relative;
 }

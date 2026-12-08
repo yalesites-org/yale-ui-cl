@@ -84,6 +84,38 @@ describe("ycl-background-video", () => {
 		expect(button(el).getAttribute("label")).toBe("Pause background video");
 	});
 
+	it("shows Play when a new src stops a playing video", () => {
+		reduceMotion(false);
+		stubPlayback();
+		const el = mount(`<ycl-background-video src="/clip.mp4"></ycl-background-video>`);
+		expect(button(el).getAttribute("label")).toBe("Pause background video");
+		// Loading a new source makes the element paused and fires only emptied, never pause.
+		el.setAttribute("src", "/other.mp4");
+		Object.defineProperty(video(el), "paused", { value: true, configurable: true });
+		video(el).dispatchEvent(new Event("emptied"));
+		expect(button(el).getAttribute("label")).toBe("Play background video");
+	});
+
+	it("shows the poster image over the video while it is paused, not while it plays", () => {
+		reduceMotion(false);
+		stubPlayback();
+		const el = mount(`<ycl-background-video src="/clip.mp4" poster="/poster.jpg"></ycl-background-video>`);
+		const layer = shadowOf(el).querySelector(".background-video__poster");
+		expect(layer.hidden).toBe(true);
+		button(el).click();
+		expect(layer.hidden).toBe(false);
+		expect(layer.style.backgroundImage).toContain("/poster.jpg");
+		button(el).click();
+		expect(layer.hidden).toBe(true);
+	});
+
+	it("shows no poster layer when there is no poster", () => {
+		reduceMotion(true);
+		stubPlayback();
+		const el = mount(`<ycl-background-video src="/clip.mp4"></ycl-background-video>`);
+		expect(shadowOf(el).querySelector(".background-video__poster").hidden).toBe(true);
+	});
+
 	it("offers Play when the browser blocks autoplay", async () => {
 		reduceMotion(false);
 		stubPlayback();
