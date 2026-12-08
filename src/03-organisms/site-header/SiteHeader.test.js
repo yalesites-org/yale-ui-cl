@@ -21,9 +21,22 @@ const menu = (header) => header.querySelector("ycl-nav-menu");
 const visible = (el) => el.checkVisibility();
 const box = (header, selector) => root(header).querySelector(selector).getBoundingClientRect();
 
+// A word split across two lines has more than one client rect.
+const splitWords = (link) => {
+	const text = link.firstChild;
+	const words = [];
+	for (const match of text.data.matchAll(/\S+/g)) {
+		const range = document.createRange();
+		range.setStart(text, match.index);
+		range.setEnd(text, match.index + match[0].length);
+		if (range.getClientRects().length > 1) words.push(match[0]);
+	}
+	return words;
+};
+
 const { innerWidth, innerHeight } = window;
 const desktop = () => page.viewport(1280, 800);
-const mobile = () => page.viewport(375, 800);
+const mobile = (width = 375) => page.viewport(width, 800);
 
 afterEach(async () => {
 	await page.viewport(innerWidth, innerHeight);
@@ -180,10 +193,31 @@ describe("ycl-site-header", () => {
 		expect(document.activeElement).toBe(menu(header));
 	});
 
-	it("keeps the toggle on the right of the brand row on a phone, even with a long site name", async () => {
-		await mobile();
+	for (const width of [320, 375]) {
+		it(`keeps the toggle beside a long site name that wraps between whole words at ${width}px`, async () => {
+			await mobile(width);
+			const header = mount(`
+				<ycl-site-header site-name="Department of Ecology and Evolutionary Biology Graduate Admissions Office">
+					<ycl-nav-menu><ycl-nav-menu-item label="A" href="/a"></ycl-nav-menu-item></ycl-nav-menu>
+				</ycl-site-header>`);
+			await settle();
+			const bar = box(header, ".site-header__bar");
+			const brand = box(header, ".site-header__brand");
+			const name = box(header, ".site-header__name");
+			const button = toggle(header).getBoundingClientRect();
+			expect(splitWords(root(header).querySelector(".site-header__name"))).toEqual([]);
+			expect(name.right).toBeLessThanOrEqual(brand.right);
+			expect(button.top).toBeLessThan(brand.bottom);
+			expect(button.left).toBeGreaterThanOrEqual(brand.right);
+			expect(button.right).toBeLessThanOrEqual(bar.right);
+			expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+		});
+	}
+
+	it("breaks a single word too long for the brand rather than overflowing", async () => {
+		await mobile(320);
 		const header = mount(`
-			<ycl-site-header site-name="Office of the Deputy Provost for Research and Scholarly Initiatives">
+			<ycl-site-header site-name="Pneumonoultramicroscopicsilicovolcanoconiosis">
 				<ycl-nav-menu><ycl-nav-menu-item label="A" href="/a"></ycl-nav-menu-item></ycl-nav-menu>
 			</ycl-site-header>`);
 		await settle();
@@ -192,9 +226,9 @@ describe("ycl-site-header", () => {
 		const name = box(header, ".site-header__name");
 		const button = toggle(header).getBoundingClientRect();
 		expect(name.right).toBeLessThanOrEqual(brand.right);
-		expect(button.top).toBeLessThan(brand.bottom);
-		expect(button.left).toBeGreaterThanOrEqual(brand.right);
+		expect(button.left).toBeGreaterThanOrEqual(name.right);
 		expect(button.right).toBeLessThanOrEqual(bar.right);
+		expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
 	});
 
 	it("lays out a navigation menu added after the header connects", async () => {

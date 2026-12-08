@@ -28,7 +28,7 @@ export default {
     },
   },
   argTypes: {
-    siteName: attributeArg('Name of the site, shown next to the wordmark.', { name: 'site-name', control: 'text' }),
+    siteName: attributeArg('Name of the site, shown beside the wordmark on wide screens and below it on narrow ones.', { name: 'site-name', control: 'text' }),
     href: attributeArg('Where the site name links. Defaults to /.', { control: 'text' }),
     menu: slotArg('One ycl-nav-menu, the primary navigation.', { control: false }),
   },

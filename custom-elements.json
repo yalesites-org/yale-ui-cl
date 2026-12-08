@@ -4208,7 +4208,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Name of the site, shown next to the wordmark."
+              "description": "Name of the site, shown beside the wordmark on wide screens and below it on narrow ones."
             },
             {
               "name": "href",

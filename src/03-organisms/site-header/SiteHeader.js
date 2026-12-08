@@ -29,7 +29,7 @@ siteHeaderTemplate.innerHTML = `
 // pattern needs.
 /**
  * Site header with the Yale wordmark, the site name and primary navigation. Put one ycl-nav-menu inside it.
- * @attr {string} site-name - Name of the site, shown next to the wordmark.
+ * @attr {string} site-name - Name of the site, shown beside the wordmark on wide screens and below it on narrow ones.
  * @attr {string} href - Where the site name links. Defaults to /, also when empty (unlike ycl-wordmark, where empty means no link).
  * @slot - A ycl-nav-menu. The header sets its layout: horizontal on wide screens, vertical in the mobile menu.
  */

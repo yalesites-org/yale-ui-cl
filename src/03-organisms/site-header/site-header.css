@@ -31,28 +31,32 @@
   padding-block: var(--size-spacing-4);
 }
 
-/* The wordmark and the site name, split by a thin rule. */
+/* Narrow screens stack the wordmark above the site name, so a long name gets the brand's full
+   width beside the toggle and wraps between words. Wide screens put them side by side (below). */
 .site-header__brand {
   display: flex;
-  align-items: center;
-  gap: var(--size-spacing-4);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--size-spacing-2) var(--size-spacing-4);
   min-width: 0;
 }
 
 .site-header__wordmark {
   --size-wordmark: var(--size-spacing-7);
   flex-shrink: 0;
-  padding-inline-end: var(--size-spacing-4);
-  border-inline-end: var(--size-thickness-1) solid var(--color-site-header-border);
 }
 
+/* break-word splits only a word too long for a line. max-width bounds the name in the stacked
+   brand, min-width lets it shrink in the side-by-side one. */
 .site-header__name {
+  min-width: 0;
+  max-width: 100%;
   color: var(--color-site-header-text);
   font-family: var(--font-families-yalenew);
   font-size: var(--font-size-23);
   line-height: 1.2;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .site-header__name:hover {
@@ -76,6 +80,16 @@
 
 /* The wide layout. SiteHeader.js sets the class from its media query, so the breakpoint lives in
    one place. */
+.site-header--wide .site-header__brand {
+  flex-direction: row;
+  align-items: center;
+}
+
+.site-header--wide .site-header__wordmark {
+  padding-inline-end: var(--size-spacing-4);
+  border-inline-end: var(--size-thickness-1) solid var(--color-site-header-border);
+}
+
 .site-header--wide .site-header__name {
   font-size: var(--font-size-29);
 }
