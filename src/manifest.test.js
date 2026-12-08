@@ -150,6 +150,14 @@ describe("custom-elements.json", () => {
 		expect(elements.length).toBe(declarations.size);
 	});
 
+	// Storybook renders a description as markdown, so a raw <tag> in the JSDoc becomes markup and its
+	// word disappears from the docs page. Name tags in backticks instead. These elements predate the
+	// check; yalesites-org/yale-ui-cl#148 fixes them and removes this list.
+	const rawTagAllowlist = new Set(["ycl-button", "ycl-checkbox", "ycl-list", "ycl-radio", "ycl-select-input", "ycl-table", "ycl-data-table"]);
+	it.each([...declarations.keys()].filter((tag) => !rawTagAllowlist.has(tag)))("%s has no raw HTML tags in its description", (tag) => {
+		expect(declarations.get(tag).description ?? "").not.toMatch(/<[a-z/]/i);
+	});
+
 	// One check per stylesheet, against every element that adopts it (see elementsBySheet).
 	it.each([...elementsBySheet.keys()])("%s only styles declared attributes and values", (sheet) => {
 		const hosts = elementsBySheet.get(sheet).map((element) => element.tag);
