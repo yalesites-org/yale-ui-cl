@@ -8,16 +8,20 @@ UICL (yale-ui-cl) is the Yale UI component library: vanilla custom elements with
 
 ## Loading the library
 
-The package is not published to a registry yet. Once installed, load it in one of two ways.
+The package is published to npm as `yale-ui-cl`. Load it in one of two ways.
 
-Whole library, from the build output:
+Whole library, in a plain HTML page, from the jsDelivr CDN (`@1` is the latest 1.x release):
 
 ```html
-<link rel="stylesheet" href="node_modules/yale-ui-cl/dist/yale-ui-cl.css">
-<script type="module" src="node_modules/yale-ui-cl/dist/yale-ui-cl.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/yale-ui-cl@1/dist/yale-ui-cl.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/yale-ui-cl@1/dist/yale-ui-cl.js"></script>
 ```
 
-Or per component, with a bundler. Each import registers the tags in that file, and nothing else, so import every component your markup uses:
+On the CDN, one component is `https://cdn.jsdelivr.net/npm/yale-ui-cl@1/dist/<name>.js`, where `<name>` is the tag without its `ycl-` prefix. Child tags load with their parent (`ycl-accordion-item` is in `accordion.js`).
+
+UICL does not ship the Yale fonts (Mallory, Mallory Compact, YaleNew); the page loads them with its own `@font-face` rules, or text falls back to sans-serif and serif.
+
+Or per component, with a bundler, after `npm install yale-ui-cl`. Each import registers the tags in that file, and nothing else, so import every component your markup uses:
 
 ```js
 import "yale-ui-cl/style.css";   // tokens, reset and typography: always load it
@@ -84,6 +88,7 @@ The import path is the tag without its `ycl-` prefix (`ycl-accordion` is `yale-u
 | `ycl-nav-menu` | Site navigation menu with dropdowns; contains `ycl-nav-menu-item` |
 | `ycl-nav-menu-item` | One menu link, or a dropdown of child items |
 | `ycl-social-links` | Social media icon links |
+| `ycl-site-footer` | Yale site footer; always shows the wordmark and the accessibility and privacy links |
 | `ycl-tabs` | Tabbed panels; contains `ycl-tab` |
 | `ycl-tab` | One tab and its panel |
 | `ycl-calendar` | Compact month calendar beside a list of events; contains `ycl-calendar-event` |
@@ -96,6 +101,7 @@ The import path is the tag without its `ycl-` prefix (`ycl-accordion` is `yale-u
 | `ycl-read-time` | Estimated reading time |
 | `ycl-pager` | Page-number navigation |
 | `ycl-modal` | Modal dialog |
+| `ycl-background-video` | Muted looping video behind content, with a pause button |
 | `ycl-data-table` | Search and sorting for a `<table>` |
 
 ## Naming rules
@@ -155,4 +161,18 @@ Text beside an image, with two links:
   <ycl-text-link slot="ctas" href="/maps">Campus maps</ycl-text-link>
   <ycl-image slot="image"><img src="campus.jpg" alt="Students walking across Old Campus"></ycl-image>
 </ycl-text-with-image>
+```
+
+A site footer with links and social links:
+
+```html
+<ycl-site-footer>
+  <p>149 Elm Street, New Haven, CT 06511</p>
+  <ycl-link-group slot="links">
+    <ycl-heading level="2" slot="heading-one">Resources</ycl-heading>
+    <ycl-text-link slot="links-one" href="/calendar">Calendar</ycl-text-link>
+    <ycl-text-link slot="links-one" href="/directory">Directory</ycl-text-link>
+  </ycl-link-group>
+  <ycl-social-links slot="social" instagram="https://www.instagram.com/yale"></ycl-social-links>
+</ycl-site-footer>
 ```
