@@ -92,6 +92,12 @@ ycl-tile-item picture[slot="image"] img {
   align-items: flex-start;
 }
 
+/* A start-, end- or center-aligned column item is as wide as its longest word, so a long web
+   address would push the tile wider than the page; capping it at the column lets the word break. */
+.tile__item__inner > * {
+  max-width: 100%;
+}
+
 :host(ycl-tile-item[alignment="right"]) .tile__item__inner {
   align-items: flex-end;
 }
