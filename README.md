@@ -182,6 +182,19 @@ purple visited colors fall short of 4.5:1 there. If you change the
 palette, keep each color's contrast with that text at 4.5:1 or more. The Storybook
 "Tokens/Theme Builder" story previews a palette on a set of components.
 
+To see any story in another YaleSites palette, use the palette switcher (the paint-brush
+**Palette** menu) in the Storybook toolbar. It lists every palette by the name editors see in
+YaleSites site settings, read from `@yalesites-org/tokens`, and repaints the current story without
+a reload. The choice stays as you move between stories. Storybook starts on Old Blues, the
+components' default, so stories and their tests render as before.
+
+The switcher also copies the color changes YaleSites makes for particular components in some
+palettes, so a story is closer to the YaleSites block. On Onha, for example, callouts, banners and
+several other blocks swap the palette's second and fifth colors, so `secondary` shows gray and
+`accent-2` green. These swaps live only in Storybook (`PALETTE_SWAPS` in
+`.storybook/palettes.js`); a page that sets the `--color-theme-*` properties itself gets the
+palette's colors in order.
+
 Other design tokens (`--color-blue-yale` and so on) are locked into the component styles at build
 time, so redefining them on a page doesn't restyle components; only the `--color-theme-*`
 properties and the themeable text, heading, background and link colors do.
@@ -197,6 +210,20 @@ These components moved tiers:
 - Link Skip and Read Time: to Atoms
 
 Package import paths such as `yale-ui-cl/tabs` are unchanged, because build entries are named after the element tag. Source paths under `src/` did change, so anything importing from `src/` directly must update the path.
+
+## Layout
+
+UICL ships no page or section layouts; how a page is laid out is up to whoever builds it. To keep pages built with UICL lined up, wrap content in `ycl-container`. Its spacing comes from the spacing tokens: it centers the content, caps it at a layout width (`width="site"` by default, or `content`, `highlight`, `max` or `full`), pads the sides with the responsive site gutter, and with `spacing="section"` adds the page section spacing above and below. `gutter="none"` drops the side padding for a container nested in another.
+
+Full-width pieces such as banners, the site header and the site footer go outside the container, not inside it. A container caps whatever it holds at its width and adds its gutter, so a banner placed inside it loses its edge-to-edge look.
+
+```html
+<ycl-container width="content" spacing="section">
+  <ycl-heading level="2">Admissions</ycl-heading>
+  <p>Apply online through the admissions office.</p>
+  <ycl-cta-link href="https://www.yale.edu">Apply</ycl-cta-link>
+</ycl-container>
+```
 
 ## Using UICL with AI coding tools
 
@@ -242,3 +269,7 @@ The `variation` attribute on `ycl-quick-links`, `ycl-page-title` and `ycl-text` 
 | Per-component entry | `yale-ui-cl/reference-card` | `yale-ui-cl/content-card` |
 
 The old tag, export, and entry names were removed, not aliased.
+
+## License
+
+UICL is released under the [MIT License](LICENSE). It is meant to be loaded from public npm and CDNs by any YaleSites site or Yale team, so it needs a license that lets anyone use, copy and change it; `UNLICENSED` would grant nobody those rights, and license scanners would flag it. MIT is short, widely recognized and accepted by those scanners.
