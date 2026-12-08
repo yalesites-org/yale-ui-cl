@@ -78,4 +78,17 @@ describe("ycl-cta-link", () => {
 		expect(box.height).toBeCloseTo(link(plain).getBoundingClientRect().height, 1);
 		expect(iconBox.top + iconBox.height / 2).toBeCloseTo((contentTop + contentBottom) / 2, 1);
 	});
+
+	it("drops the inner href when the host href is removed", () => {
+		const element = mount(`<ycl-cta-link href="/about">Go</ycl-cta-link>`);
+		element.removeAttribute("href");
+		expect(link(element).hasAttribute("href")).toBe(false);
+	});
+
+	it("removes the host href when the property is set to null", () => {
+		const element = mount(`<ycl-cta-link href="/about">Go</ycl-cta-link>`);
+		element.href = null;
+		expect(element.hasAttribute("href")).toBe(false);
+		expect(link(element).hasAttribute("href")).toBe(false);
+	});
 });

@@ -269,6 +269,16 @@ describe("ycl-image-gallery", () => {
 			expect(shadowOf(gallery).querySelector(".viewer__pager").getAttribute("aria-live")).toBe("polite");
 		});
 
+		it("announces the alt text of the image now showing", () => {
+			const gallery = mount(markup("interactive"));
+			const announce = () => shadowOf(gallery).querySelector(".viewer__announce");
+			triggers(gallery)[0].click();
+			expect(announce().getAttribute("aria-live")).toBe("polite");
+			expect(announce().textContent).toBe("Quad");
+			next(gallery).click();
+			expect(announce().textContent).toBe("Library");
+		});
+
 		it("returns focus to the image that was opened", async () => {
 			const gallery = mount(markup("interactive"));
 			triggers(gallery)[2].focus();

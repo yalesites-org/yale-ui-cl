@@ -21,6 +21,7 @@ viewerTemplate.innerHTML = `
 			<button class="viewer__caption-toggle" type="button" aria-expanded="false" hidden>Show more</button>
 		</div>
 		<p class="viewer__pager" aria-live="polite"></p>
+		<p class="viewer__announce" aria-live="polite"></p>
 	</dialog>
 `;
 
@@ -28,7 +29,7 @@ viewerTemplate.innerHTML = `
  * A grid of images: 2 across on small screens, 3 from the medium breakpoint, 4 from the large.
  * Add `interactive` to open each image in a full-screen viewer with previous and next buttons that
  * wrap around, a numbered pager and the image's caption.
- * Every child is one item: use a ycl-image (or a plain `<img>`), or a ycl-image-block when the item
+ * Every child is one item: use a ycl-image (or a plain `img` element), or a ycl-image-block when the item
  * has a caption; captions show in the viewer only. Each image needs alt text.
  * @attr {string} label - Accessible name of the list of images.
  * @attr {boolean} narrow - Keeps 2 across at every width, for a narrow column.
@@ -179,6 +180,9 @@ export class ImageGallery extends HTMLElement {
 		for (const el of [copy, ...copy.querySelectorAll("[ratio]")]) el.removeAttribute("ratio");
 		this.#viewer.querySelector(".viewer__stage").replaceChildren(copy);
 		this.#viewer.querySelector(".viewer__pager").textContent = `${this.#index + 1} / ${count}`;
+		// Focus stays on the step button, so say which photo is showing.
+		this.#viewer.querySelector(".viewer__announce").textContent =
+			copy.matches("img") ? copy.alt : (copy.querySelector("img")?.alt ?? "");
 		this.#viewer.querySelector(".viewer__caption").hidden = !captionText;
 		this.#viewer.querySelector(".viewer__caption-text").textContent = captionText;
 		this.#expandCaption(false);

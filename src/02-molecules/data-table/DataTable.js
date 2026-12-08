@@ -46,7 +46,7 @@ const sortKey = (cell) => (cell?.dataset.sortValue ?? cell?.textContent ?? "").t
 // page styles are the author's; sorting reorders the rows in place and filtering sets [hidden].
 // The sorted column is whichever header carries aria-sort, so authors can presort by setting it.
 /**
- * Adds search and column sorting to a slotted `<table>`. Set aria-sort on a header to presort; add data-no-sort to a header to make it unsortable; put data-sort-value on a cell to sort by that instead of its text.
+ * Adds search and column sorting to a slotted `table` element. Set aria-sort on a header to presort; add data-no-sort to a header to make it unsortable; put data-sort-value on a cell to sort by that instead of its text.
  * @attr {string} label - Label for the search field. Defaults to "Search".
  * @attr {string} placeholder - Placeholder for the search field.
  * @slot - A `<table>` with a `<thead>`.

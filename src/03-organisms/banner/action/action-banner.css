@@ -191,6 +191,14 @@
   box-sizing: border-box;
   max-width: calc(var(--size-component-layout-width-site) + var(--size-spacing-10));
   padding: var(--size-spacing-6) var(--size-spacing-7) var(--size-spacing-7);
+  min-width: 0;
+}
+
+/* The wrap and the text are flex items (column on phones, a row from --break-l); both shrink to
+   the banner, so a long word (a web address) in the heading or snippet breaks there. */
+.cta-banner__text {
+  max-width: 100%;
+  min-width: 0;
 }
 
 [data-banner-content-layout="left"] .cta-banner__wrap,
