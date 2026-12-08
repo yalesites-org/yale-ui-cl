@@ -1,0 +1,145 @@
+/* Custom elements default to display: inline. */
+:host(ycl-facts-and-figures) {
+  display: block;
+}
+
+:host(ycl-facts-and-figures) [hidden] {
+  display: none !important;
+}
+
+/* Colour options for the group, named after the palette colour each one takes its background
+   from, as for the other themed components. No theme attribute is primary. Stats inside the group
+   have no background of their own and take the group's colours (see .facts-and-figures__item
+   below). Pages set the palette with the --color-theme-* custom properties, which inherit into
+   the shadow root; without them the Old Blues defaults apply. */
+:host(ycl-facts-and-figures) {
+  --color-facts-and-figures-background: var(--color-theme-primary, var(--color-blue-yale));
+  --color-facts-and-figures-text: var(--color-basic-white);
+  /* Text links anywhere in the group (the group link is a ycl-text-link, as in YaleSites) take
+     the group's text colour, visited included, so they stay readable on every option. Their
+     underline animation still marks hover. */
+  --color-link-base: var(--color-facts-and-figures-text);
+  --color-link-hover: var(--color-facts-and-figures-text);
+  --color-link-visited-base: var(--color-facts-and-figures-text);
+  --color-link-visited-hover: var(--color-facts-and-figures-text);
+}
+
+:host(ycl-facts-and-figures[theme="secondary"]) {
+  --color-facts-and-figures-background: var(--color-theme-secondary, var(--color-blue-medium));
+}
+
+:host(ycl-facts-and-figures[theme="tertiary"]) {
+  --color-facts-and-figures-background: var(--color-theme-tertiary, var(--color-blue-light));
+  --color-facts-and-figures-text: var(--color-gray-800);
+}
+
+:host(ycl-facts-and-figures[theme="accent-1"]) {
+  --color-facts-and-figures-background: var(--color-theme-accent-1, var(--color-gray-100));
+  --color-facts-and-figures-text: var(--color-gray-800);
+}
+
+:host(ycl-facts-and-figures[theme="accent-2"]) {
+  --color-facts-and-figures-background: var(--color-theme-accent-2, var(--color-gray-800));
+}
+
+/* The group. It's its own stacking context so the background image can sit at z-index -1
+   without dropping behind the page. */
+.facts-and-figures {
+  position: relative;
+  z-index: 0;
+  padding: var(--size-spacing-9) var(--size-spacing-7);
+  background-color: var(--color-facts-and-figures-background);
+  color: var(--color-facts-and-figures-text);
+}
+
+.facts-and-figures__inner {
+  display: flex;
+  flex-flow: column nowrap;
+  gap: var(--size-spacing-6);
+}
+
+/* Slotted headings keep their semantics but take the group heading's type style.
+   !important is needed because, without it, the document's h1-h6 rules beat ::slotted(). */
+.facts-and-figures__heading ::slotted(*) {
+  font: var(--font-style-heading-h2-yale-new) !important;
+  margin: 0 !important;
+  color: inherit;
+}
+
+.facts-and-figures__intro {
+  font: var(--font-style-body-default);
+  max-width: 48rem;
+}
+
+.facts-and-figures__intro ::slotted(p) {
+  margin: 0;
+}
+
+/* A grid list of stats: one column on narrow screens, as many 14rem-plus columns as fit above
+   that. Each cell is a grid so the slotted stat stretches to its row's height. */
+.facts-and-figures__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--size-spacing-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts-and-figures__item {
+  display: grid;
+}
+
+/* Stats take the group's colours and have no background of their own, whatever their own theme
+   (YaleSites forces the stat theme to "default" inside a group). They keep vertical padding only,
+   unless `padded` is set. An outer ::slotted() declaration wins over the item's own :host rules. */
+.facts-and-figures__item ::slotted(ycl-facts-and-figures-item) {
+  --color-facts-and-figures-item-theme: transparent;
+  --color-facts-and-figures-item-content: currentcolor;
+}
+
+.facts-and-figures__item ::slotted(ycl-facts-and-figures-item:not([padded])) {
+  --facts-and-figures-item-padding-inline: 0;
+}
+
+/* ycl-cta-link sets default action colours on its own host, which would beat the group's inherited
+   ones; an outer ::slotted() declaration wins over :host, so the group's colours reach the CTA. */
+.facts-and-figures__link ::slotted(ycl-cta-link) {
+  --color-action: var(--color-facts-and-figures-text);
+  --color-action-secondary: var(--color-facts-and-figures-background);
+}
+
+/* Background image, behind the content, tinted with the group's background colour so the text over it
+   keeps its contrast. */
+.facts-and-figures__image {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+/* ::slotted() can't reach the <img> inside a slotted <picture>, so that one is sized from the
+   document (base.css loads this file into the page too). */
+.facts-and-figures__image ::slotted(img),
+.facts-and-figures__image ::slotted(picture),
+ycl-facts-and-figures > picture[slot="image"] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A slotted ycl-image fills the group, cropping its image to cover it. */
+.facts-and-figures__image ::slotted(ycl-image) {
+  height: 100%;
+  --image-fill-height: 100%;
+}
+
+.facts-and-figures__image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: var(--color-facts-and-figures-background);
+  opacity: 0.85;
+}

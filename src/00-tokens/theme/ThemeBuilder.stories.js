@@ -1,8 +1,8 @@
 import "../../02-molecules/callout/Callout";
 import "../../03-organisms/banner/action/ActionBanner";
 import "../../02-molecules/quote-callout/QuoteCallout";
-import "../../02-molecules/tile-item/TileItem";
-import "../../02-molecules/facts-and-figures/FactsAndFigures";
+import "../../03-organisms/tiles/Tiles";
+import "../../03-organisms/facts-and-figures/FactsAndFigures";
 import "../../02-molecules/inline-message/InlineMessage";
 import "../../01-atoms/headings/Heading";
 import "../../01-atoms/cta/Cta";
@@ -62,10 +62,10 @@ const components = (option) => `
 				</ycl-tile-item>
 			</li>
 			<li>
-				<ycl-facts-and-figures theme="${option}" padded>
+				<ycl-facts-and-figures-item theme="${option}">
 					<span slot="stat">6:1</span>
 					Student to faculty ratio
-				</ycl-facts-and-figures>
+				</ycl-facts-and-figures-item>
 			</li>
 		</ul>
 	</div>`;

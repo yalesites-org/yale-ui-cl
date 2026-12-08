@@ -46,6 +46,11 @@ export function mount(html) {
 	return element;
 }
 
+// The story module documenting a tag: the one whose component it is or, for an item element with
+// no story of its own, the group story that lists it in subcomponents.
+export const storyFor = (stories, tag) =>
+	stories.find(({ default: meta }) => meta.component === tag || Object.values(meta.subcomponents ?? {}).includes(tag));
+
 // slotchange and MutationObserver callbacks run as microtasks after the change that caused them.
 export const settle = () => new Promise((resolve) => setTimeout(resolve));
 
