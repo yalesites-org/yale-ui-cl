@@ -35,8 +35,11 @@ export class TextLink extends HTMLElement {
 
 	attributeChangedCallback(name, oldValue, newValue) {
 		if (oldValue === newValue) return;
-		if (name === "href") this.link.href = newValue;
-		if (name === "target") this.link.target = newValue;
+		// A removed attribute arrives as null; the property setters would turn it into the string "null".
+		if (name === "href" || name === "target") {
+			if (newValue === null) this.link.removeAttribute(name);
+			else this.link.setAttribute(name, newValue);
+		}
 		if (name === "link-style") this.link.dataset.linkStyle = this.linkStyle;
 		this.#updateIcon();
 	}
@@ -61,10 +64,12 @@ export class TextLink extends HTMLElement {
 	}
 
 	set href(value) {
-		this.setAttribute("href", value);
+		if (value == null) this.removeAttribute("href");
+		else this.setAttribute("href", value);
 	}
 	set target(value) {
-		this.setAttribute("target", value);
+		if (value == null) this.removeAttribute("target");
+		else this.setAttribute("target", value);
 	}
 
 	get linkStyle() {
