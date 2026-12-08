@@ -13,6 +13,12 @@
   width: 100%;
 }
 
+/* Grid and flex items keep their longest word's width unless allowed to shrink, so a long web
+   address in a heading or link would push the group wider than the page. */
+.link-group__inner > * {
+  min-width: 0;
+}
+
 /* The ul [hidden] attribute needs restating once display is set elsewhere. */
 .link-group__inner > [hidden] {
   display: none;
@@ -94,6 +100,8 @@
   --link-padding: var(--size-spacing-3) var(--size-spacing-6);
 
   display: grid;
+  /* One column no wider than the list, so a long link (a web address) breaks inside it. */
+  grid-template-columns: minmax(0, 1fr);
   min-height: var(--size-click-target-minimum);
   line-height: 1.2;
   text-align: left;

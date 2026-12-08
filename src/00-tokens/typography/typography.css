@@ -2,6 +2,10 @@ body {
   background-color: var(--color-background);
   color: var(--color-text);
   font: var(--font-style-body-default);
+  /* A word longer than the line (a pasted web address) breaks instead of making the page scroll
+     sideways, as YaleSites' body does. break-word, not anywhere, so text with spaces still wraps
+     only between words. */
+  overflow-wrap: break-word;
 }
 
 h1 {
