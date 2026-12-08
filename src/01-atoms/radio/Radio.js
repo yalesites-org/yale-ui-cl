@@ -16,7 +16,7 @@ const previousKeys = ["ArrowUp", "ArrowLeft"];
 // behaviour is rebuilt here: one checked at a time, arrow keys, a single tab stop, group-level
 // required validity and set position. Wrap a group in a <fieldset> with a <legend>.
 /**
- * A form-associated radio button with its label. Radios with the same name form a group; wrap a group in a `<fieldset>` with a `<legend>`.
+ * A form-associated radio button with its label. Radios with the same name form a group; wrap a group in a `fieldset` element with a `legend`.
  * @attr {boolean} checked - Whether this radio is selected.
  * @attr {boolean} disabled - Disables the radio.
  * @attr {boolean} required - One radio in the group must be selected for the form to submit.

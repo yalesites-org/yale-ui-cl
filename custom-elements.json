@@ -8,7 +8,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A button styled as a call to action. Renders a `<button>`, or a link when given an href.",
+          "description": "A button styled as a call to action. Renders a `button` element, or a link when given an href.",
           "name": "Button",
           "slots": [
             {
@@ -120,7 +120,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A form-associated checkbox with its label. Group several inside a `<fieldset>` with a `<legend>`.",
+          "description": "A form-associated checkbox with its label. Group several inside a `fieldset` element with a `legend`.",
           "name": "Checkbox",
           "slots": [
             {
@@ -767,7 +767,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Styles a slotted `<ul>` or `<ol>` as a taxonomy list.",
+          "description": "Styles a slotted `ul` or `ol` element as a taxonomy list.",
           "name": "List",
           "slots": [
             {
@@ -816,7 +816,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A form-associated radio button with its label. Radios with the same name form a group; wrap a group in a `<fieldset>` with a `<legend>`.",
+          "description": "A form-associated radio button with its label. Radios with the same name form a group; wrap a group in a `fieldset` element with a `legend`.",
           "name": "Radio",
           "slots": [
             {
@@ -960,7 +960,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A form-associated select field with label, instructions and error text. Put `<option>` and `<optgroup>` elements inside; they are moved into the internal `<select>` rather than slotted.",
+          "description": "A form-associated select field with label, instructions and error text. Put `option` and `optgroup` elements inside; they are moved into the internal `select` element rather than slotted.",
           "name": "SelectInput",
           "slots": [
             {
@@ -1058,7 +1058,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A styled, horizontally scrollable wrapper for a `<table>`.",
+          "description": "A styled, horizontally scrollable wrapper for a `table` element.",
           "name": "Table",
           "slots": [
             {
@@ -2249,7 +2249,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Adds search and column sorting to a slotted `<table>`. Set aria-sort on a header to presort; add data-no-sort to a header to make it unsortable; put data-sort-value on a cell to sort by that instead of its text.",
+          "description": "Adds search and column sorting to a slotted `table` element. Set aria-sort on a header to presort; add data-no-sort to a header to make it unsortable; put data-sort-value on a cell to sort by that instead of its text.",
           "name": "DataTable",
           "slots": [
             {
