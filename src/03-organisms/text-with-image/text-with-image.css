@@ -82,40 +82,11 @@ ycl-text-with-image picture[slot="image"] img {
   height: auto;
 }
 
-/* The component. Its inline padding is the site gutter, which grows with the viewport.
-   --size-spacing-site-gutter isn't in the tokens release, so its steps are repeated here. */
+/* The component. Its inline padding is the site gutter, which grows with the viewport. */
 .text-with-image {
   --color-text-shadow: var(--color-basic-white);
 
-  padding-inline: var(--size-spacing-5);
-}
-
-/* 768px is --break-m. */
-@media (min-width: 768px) {
-  .text-with-image {
-    padding-inline: var(--size-spacing-6);
-  }
-}
-
-/* 992px is --break-l. */
-@media (min-width: 992px) {
-  .text-with-image {
-    padding-inline: var(--size-spacing-7);
-  }
-}
-
-/* 1200px is --break-xl. */
-@media (min-width: 1200px) {
-  .text-with-image {
-    padding-inline: var(--size-spacing-8);
-  }
-}
-
-/* 1400px is --break-2xl. */
-@media (min-width: 1400px) {
-  .text-with-image {
-    padding-inline: var(--size-spacing-10);
-  }
+  padding-inline: var(--size-spacing-site-gutter);
 }
 
 /* With a colour option the component gets a background and vertical padding. */
@@ -134,6 +105,12 @@ ycl-text-with-image picture[slot="image"] img {
   width: 100%;
   max-width: var(--component-width);
   margin-inline: auto;
+}
+
+/* A grid column won't shrink below its content's longest word, so a long web address would widen the
+   page. min-width: 0 lets the columns fit and the word break, as YaleSites does for grid children. */
+.text-with-image__inner > * {
+  min-width: 0;
 }
 
 :host(ycl-text-with-image[width="highlight"]) .text-with-image__inner {
@@ -260,6 +237,12 @@ ycl-text-with-image picture[slot="image"] img {
   display: flex;
   flex-direction: column;
   gap: var(--size-spacing-5);
+}
+
+/* A start-aligned column item is as wide as its longest word, so a long text link (a web address)
+   would overflow; capping it at the column lets the word break. */
+.text-with-image__ctas ::slotted(*) {
+  max-width: 100%;
 }
 
 /* Image and caption. */

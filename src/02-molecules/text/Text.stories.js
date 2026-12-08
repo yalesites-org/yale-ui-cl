@@ -67,3 +67,18 @@ export default {
 };
 
 export const Default = {};
+
+const longUrl = 'https://www.example.yale.edu/departments/divinityschoolfinancialaidandadmissionsinformationforprospectivestudents';
+
+export const LongWebAddress = {
+  name: 'Long web address',
+  parameters: {
+    docs: {
+      description: {
+        story: 'A pasted web address with no spaces or hyphens breaks onto new lines instead of making the page scroll sideways. Shown in a 375px column, the width of a phone screen.',
+      },
+    },
+  },
+  render: (args) =>
+    `<div style="max-width: 375px"><ycl-text${attrs({ variant: args.variant, alignment: args.alignment, width: args.width })}><p>Apply through the admissions portal at ${longUrl} before the deadline.</p><p><ycl-text-link href="#">${longUrl}</ycl-text-link></p></ycl-text></div>`,
+};
