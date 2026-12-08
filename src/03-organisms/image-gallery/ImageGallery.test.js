@@ -477,7 +477,7 @@ describe("ycl-image-gallery", () => {
 		const go = async (hash) => { location.hash = hash; await settle(); await settle(); };
 
 		it("opens the viewer on the photo named by the hash at load", async () => {
-			location.hash = "two";
+			history.replaceState(null, "", "#two"); // no hashchange fires, so only the at-load check can open it
 			const root = mount(two());
 			await settle();
 			const [a, b] = galleries(root);
@@ -488,7 +488,7 @@ describe("ycl-image-gallery", () => {
 		});
 
 		it("does not reopen the viewer when the gallery is re-inserted with the hash still set", async () => {
-			location.hash = "two";
+			history.replaceState(null, "", "#two");
 			const root = mount(two());
 			await settle();
 			const [a] = galleries(root);
