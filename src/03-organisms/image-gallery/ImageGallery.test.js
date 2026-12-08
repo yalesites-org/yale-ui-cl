@@ -64,8 +64,8 @@ describe("ycl-image-gallery", () => {
 
 		// A test cannot resize the viewport inside a closed shadow root, so the rules are read from the source.
 		it("leaves 64px under the heading from 992px up and 40px below it", () => {
-			expect(componentStyles).toMatch(/ycl-heading\s*\{[^}]*margin-bottom: (?:var\(--size-spacing-10\)|4rem|64px)/);
-			expect(componentStyles).toMatch(/@media \(max-width: 991\.95px\)\s*\{\s*ycl-heading\s*\{[^}]*margin-bottom: (?:var\(--size-spacing-8\)|2\.5rem|40px)/);
+			expect(componentStyles).toMatch(/\.gallery__heading\s*\{[^}]*margin-bottom: (?:var\(--size-spacing-10\)|4rem|64px)/);
+			expect(componentStyles).toMatch(/@media \(max-width: 991\.95px\)\s*\{\s*\.gallery__heading\s*\{[^}]*margin-bottom: (?:var\(--size-spacing-8\)|2\.5rem|40px)/);
 		});
 
 		it("keeps the viewer's phone layout at 47.99rem, apart from the heading gap", () => {
@@ -109,7 +109,26 @@ describe("ycl-image-gallery", () => {
 			expect(heading(mount(markup('heading="   "')))).toBeNull();
 			const gallery = mount(markup('heading="Around campus" heading-level="9"'));
 			expect(getComputedStyle(heading(gallery)).display).toBe("block");
-			expect(heading(gallery).getAttribute("level")).toBe("9");
+			expect(heading(gallery).getAttribute("level")).toBe("2");
+			gallery.setAttribute("heading-level", "h3");
+			expect(heading(gallery).getAttribute("level")).toBe("2");
+			gallery.setAttribute("heading-level", "6");
+			expect(heading(gallery).getAttribute("level")).toBe("6");
+		});
+
+		it("does not restyle a plain ycl-heading elsewhere on the page", () => {
+			const plain = document.createElement("ycl-heading");
+			plain.textContent = "Plain";
+			document.body.append(plain);
+			const before = getComputedStyle(plain).marginBottom;
+			// base.css imports this file into the page stylesheet, so load it there too.
+			const page = document.createElement("style");
+			page.textContent = componentStyles;
+			document.head.append(page);
+			mount(markup('heading="Around campus"'));
+			expect(getComputedStyle(plain).marginBottom).toBe(before);
+			page.remove();
+			plain.remove();
 		});
 
 		it("names a viewer built after the heading was set", async () => {

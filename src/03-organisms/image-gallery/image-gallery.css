@@ -24,13 +24,13 @@
 }
 
 /* 64px under the heading from 992px up, 40px below it, matching the YaleSites gallery heading. */
-ycl-heading {
+.gallery__heading {
   display: block;
   margin-bottom: var(--size-spacing-10);
 }
 
 @media (max-width: 991.95px) {
-  ycl-heading {
+  .gallery__heading {
     margin-bottom: var(--size-spacing-8);
   }
 }

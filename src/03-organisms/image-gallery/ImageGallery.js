@@ -3,6 +3,8 @@ import componentStyles from "./image-gallery.css?inline";
 import { iconSvg } from "../../01-atoms/icons/icons.js";
 import "../../01-atoms/headings/Heading.js";
 
+const headingLevels = ["1", "2", "3", "4", "5", "6"];
+
 // Marks a thumbnail as one that opens a larger view. Decorative: the button's name comes from the image.
 const expandIcon = iconSvg("maximize", "gallery__expand");
 const galleryTemplate = document.createElement("template");
@@ -95,10 +97,12 @@ export class ImageGallery extends HTMLElement {
 		if (text) {
 			if (!this.#heading) {
 				this.#heading = document.createElement("ycl-heading");
+				this.#heading.className = "gallery__heading";
 				this.#shadow.prepend(this.#heading);
 			}
 			this.#heading.textContent = text;
-			this.#heading.setAttribute("level", this.getAttribute("heading-level") || "2");
+			const level = this.getAttribute("heading-level");
+			this.#heading.setAttribute("level", headingLevels.includes(level) ? level : "2");
 		} else {
 			this.#heading?.remove();
 			this.#heading = null;
