@@ -46,6 +46,9 @@ export function mount(html) {
 	return element;
 }
 
+// A pasted web address: no spaces or hyphens to wrap at, and wider than a phone screen.
+export const longAddress = "https://www.example.yale.edu/departments/divinityschoolfinancialaidandadmissionsinformationforprospectivestudents";
+
 // slotchange and MutationObserver callbacks run as microtasks after the change that caused them.
 export const settle = () => new Promise((resolve) => setTimeout(resolve));
 
