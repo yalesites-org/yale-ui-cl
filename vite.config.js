@@ -25,6 +25,12 @@ function componentEntries() {
 // then adds the standalone full-library bundle (ES + UMD) and the document stylesheet alongside
 // them. UMD can't have multiple entries, hence two passes. See the "build" script.
 export default defineConfig(({ mode }) => ({
+	// Vite's build strips every comment, legal ones too (its default is legalComments: "none").
+	// Keep `/*! ... */` comments in place: the Font Awesome Free icons (CC BY 4.0) carry their
+	// credit in one, in icons.js, and it has to ship with them.
+	esbuild: {
+		legalComments: "inline",
+	},
 	css: {
 		postcss: {
 			plugins: [lockTokens()],
