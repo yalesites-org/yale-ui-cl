@@ -32,6 +32,7 @@ sectionHeaderTemplate.innerHTML = `
  */
 export class SectionHeader extends HTMLElement {
 	#shadow;
+	#observer;
 	static get observedAttributes() {
 		return ["level", "link-href"];
 	}
@@ -53,7 +54,18 @@ export class SectionHeader extends HTMLElement {
 		for (const slot of Object.values(this.slots)) {
 			slot.addEventListener("slotchange", () => this.#render());
 		}
+		// slotchange does not fire when text changes inside an already-slotted element.
+		this.#observer = new MutationObserver(() => this.#render());
 		this.#render();
+	}
+
+	connectedCallback() {
+		this.#observer.observe(this, { childList: true, subtree: true, characterData: true });
+		this.#render();
+	}
+
+	disconnectedCallback() {
+		this.#observer.disconnect();
 	}
 
 	attributeChangedCallback() {

@@ -68,4 +68,39 @@ describe("ycl-section-header", () => {
 		await settle();
 		expect(heading(element).hidden).toBe(false);
 	});
+
+	it("shows an empty slotted element once its text is filled in, and hides it when cleared", async () => {
+		const element = mount(`<ycl-section-header link-href="/all"><span></span><span slot="text"></span><span slot="link"></span></ycl-section-header>`);
+		await settle();
+		const [headingSpan, textSpan, linkSpan] = element.children;
+		expect(heading(element).hidden).toBe(true);
+		headingSpan.textContent = "Events";
+		textSpan.textContent = "Upcoming";
+		linkSpan.textContent = "View all";
+		await settle();
+		expect(heading(element).hidden).toBe(false);
+		expect(part(element, ".section-header__text").hidden).toBe(false);
+		expect(link(element).hidden).toBe(false);
+		expect(part(element, ".section-header__top").hidden).toBe(false);
+		headingSpan.textContent = "";
+		linkSpan.textContent = "";
+		await settle();
+		expect(heading(element).hidden).toBe(true);
+		expect(link(element).hidden).toBe(true);
+		expect(part(element, ".section-header__top").hidden).toBe(true);
+	});
+
+	it("stops observing when removed and resumes when reconnected", async () => {
+		const element = mount(`<ycl-section-header><span></span></ycl-section-header>`);
+		await settle();
+		const parent = element.parentElement;
+		element.remove();
+		element.firstElementChild.textContent = "Events";
+		await settle();
+		expect(heading(element).hidden).toBe(true);
+		parent.append(element);
+		element.firstElementChild.textContent = "Events again";
+		await settle();
+		expect(heading(element).hidden).toBe(false);
+	});
 });
