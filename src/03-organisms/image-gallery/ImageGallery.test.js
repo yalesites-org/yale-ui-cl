@@ -4,12 +4,14 @@ import { ImageGallery } from "./ImageGallery.js";
 import { iconSvg } from "../../01-atoms/icons/icons.js";
 import componentStyles from "./image-gallery.css?inline";
 import "../../02-molecules/image/ImageBlock.js";
-import { mount, settle, shadowOf } from "../../../test/helpers.js";
+import { atLeast, mount, settle, shadowOf } from "../../../test/helpers.js";
 
 const items = (gallery) => [...shadowOf(gallery).querySelectorAll(".gallery__item")];
 const triggers = (gallery) => [...shadowOf(gallery).querySelectorAll(".gallery__trigger")];
 const modal = (gallery) => shadowOf(gallery).querySelector("dialog.viewer");
 const viewerImage = (gallery) => shadowOf(gallery).querySelector(".viewer__stage img");
+const stage = (gallery) => shadowOf(gallery).querySelector(".viewer__stage");
+const offCenter = (box, area) => Math.abs(box.left - area.left - (area.right - box.right));
 const pager = (gallery) => shadowOf(gallery).querySelector(".viewer__pager").textContent.trim();
 const caption = (gallery) => shadowOf(gallery).querySelector(".viewer__caption-text");
 const toggle = (gallery) => shadowOf(gallery).querySelector(".viewer__caption-toggle");
@@ -19,6 +21,7 @@ const closed = (el) => new Promise((resolve) => el.addEventListener("close", res
 const key = (target, name) => target.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, composed: true }));
 
 const pixel = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+const wide = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="400"/>');
 const long = "A long caption. ".repeat(20);
 const markup = (attrs = "", extra = "") => `
 	<ycl-image-gallery label="Campus photos" ${attrs}>
@@ -52,6 +55,17 @@ describe("ycl-image-gallery", () => {
 	it("has no columns setting: width alone sets the columns", () => {
 		expect(ImageGallery.observedAttributes).not.toContain("columns");
 		expect(ImageGallery.observedAttributes).toContain("narrow");
+	});
+
+	it("lays out 2, 3 or 4 columns by width, and always 2 when narrow", () => {
+		const tracks = (gallery) => getComputedStyle(shadowOf(gallery).querySelector("ul")).gridTemplateColumns.split(" ").length;
+		const wide = atLeast(992) ? 4 : atLeast(768) ? 3 : 2;
+		const gallery = mount(markup());
+		expect(tracks(gallery)).toBe(wide);
+		gallery.toggleAttribute("narrow", true);
+		expect(tracks(gallery)).toBe(2);
+		gallery.toggleAttribute("narrow", false);
+		expect(tracks(gallery)).toBe(wide);
 	});
 
 	it("hides captions under the thumbnails", () => {
@@ -112,6 +126,27 @@ describe("ycl-image-gallery", () => {
 			await userEvent.tab();
 			expect(trigger.matches(":focus-visible")).toBe(true);
 			expect(getComputedStyle(trigger).outlineStyle).toBe("solid");
+		});
+
+		it("keeps the open viewer in step when the children change", async () => {
+			const gallery = mount(markup("interactive"));
+			triggers(gallery)[2].click();
+			expect(pager(gallery)).toBe("3 / 3");
+			gallery.children[2].remove();
+			await settle();
+			expect(modal(gallery).open).toBe(true);
+			expect(pager(gallery)).toBe("2 / 2");
+			expect(viewerImage(gallery).getAttribute("alt")).not.toBe("Gate");
+		});
+
+		it("closes the open viewer when every child is removed", async () => {
+			const gallery = mount(markup("interactive"));
+			triggers(gallery)[0].click();
+			const done = closed(modal(gallery));
+			gallery.replaceChildren();
+			await done;
+			expect(modal(gallery).open).toBe(false);
+			expect(document.body.style.overflow).toBe("");
 		});
 
 		it("gives the page its scroll back when the gallery leaves the page while open", () => {
@@ -229,28 +264,25 @@ describe("ycl-image-gallery", () => {
 
 		it("fits a photo of any shape inside the stage", async () => {
 			const tall = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="3000"/>');
-			const wide = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="400"/>');
 			const gallery = mount(markup("interactive", `<ycl-image><img src="${tall}" alt="Tall"></ycl-image><ycl-image><img src="${wide}" alt="Wide"></ycl-image>`));
-			const stage = shadowOf(gallery).querySelector(".viewer__stage");
 			triggers(gallery)[3].click();
 			for (const alt of ["Tall", "Wide"]) {
 				while (viewerImage(gallery).alt !== alt) next(gallery).click();
 				await settle();
 				const box = viewerImage(gallery).getBoundingClientRect();
-				const area = stage.getBoundingClientRect();
+				const area = stage(gallery).getBoundingClientRect();
 				expect(box.height).toBeLessThanOrEqual(area.height + 1);
 				expect(box.width).toBeLessThanOrEqual(area.width + 1);
 			}
 		});
 
 		it("centers a captioned photo in the stage", async () => {
-			const wide = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="400"/>');
 			const gallery = mount(markup("interactive").replace(`src="${pixel}" alt="Library"`, `src="${wide}" alt="Library"`));
 			triggers(gallery)[1].click();
 			await settle();
 			const box = viewerImage(gallery).getBoundingClientRect();
-			const area = shadowOf(gallery).querySelector(".viewer__stage").getBoundingClientRect();
-			expect(Math.abs(box.left - area.left - (area.right - box.right))).toBeLessThanOrEqual(1);
+			const area = stage(gallery).getBoundingClientRect();
+			expect(offCenter(box, area)).toBeLessThanOrEqual(1);
 		});
 
 		it("centers a captioned photo when the stage is wider than the Image Block content width", async () => {
@@ -266,10 +298,29 @@ describe("ycl-image-gallery", () => {
 				modal(gallery).style.width = "1440px";
 				await settle();
 				const box = viewerImage(gallery).getBoundingClientRect();
-				const area = shadowOf(gallery).querySelector(".viewer__stage").getBoundingClientRect();
+				const area = stage(gallery).getBoundingClientRect();
 				expect(area.width).toBeGreaterThan(900);
-				expect(Math.abs(box.left - area.left - (area.right - box.right))).toBeLessThanOrEqual(1);
+				expect(offCenter(box, area)).toBeLessThanOrEqual(1);
 			}
+		});
+
+		it("centers a left-aligned Image Block on a stage wider than the content width, as wide as other items", async () => {
+			const openBlock = async (alignment) => {
+				const gallery = mount(markup("interactive").replace(`src="${pixel}" alt="Library"`, `src="${wide}" alt="Library"`));
+				if (alignment) gallery.querySelector("ycl-image-block").setAttribute("alignment", alignment);
+				modal(gallery).style.width = "1440px";
+				triggers(gallery)[1].click();
+				await settle();
+				return {
+					box: viewerImage(gallery).getBoundingClientRect(),
+					area: stage(gallery).getBoundingClientRect(),
+				};
+			};
+			const left = await openBlock("left");
+			const plain = await openBlock();
+			expect(left.area.width).toBeGreaterThan(900);
+			expect(offCenter(left.box, left.area)).toBeLessThanOrEqual(1);
+			expect(Math.abs(left.box.width - plain.box.width)).toBeLessThanOrEqual(1);
 		});
 
 		it("collapses the caption again on the next image", () => {
@@ -285,6 +336,16 @@ describe("ycl-image-gallery", () => {
 			const gallery = mount(markup("interactive"));
 			triggers(gallery)[0].click();
 			expect(shadowOf(gallery).querySelector(".viewer__pager").getAttribute("aria-live")).toBe("polite");
+		});
+
+		it("announces the alt text of the image now showing", () => {
+			const gallery = mount(markup("interactive"));
+			const announce = () => shadowOf(gallery).querySelector(".viewer__announce");
+			triggers(gallery)[0].click();
+			expect(announce().getAttribute("aria-live")).toBe("polite");
+			expect(announce().textContent).toBe("Quad");
+			next(gallery).click();
+			expect(announce().textContent).toBe("Library");
 		});
 
 		it("returns focus to the image that was opened", async () => {

@@ -80,6 +80,7 @@ describe("Storybook palette switcher", () => {
 			"ycl-action-banner",
 			"ycl-callout",
 			"ycl-content-spotlight-portrait",
+			"ycl-facts-and-figures",
 			"ycl-image-banner",
 			"ycl-link-grid",
 			"ycl-pull-quote",
@@ -97,7 +98,7 @@ describe("Storybook palette switcher", () => {
 		it.each([
 			"ycl-accordion",
 			"ycl-custom-card",
-			"ycl-facts-and-figures",
+			"ycl-facts-and-figures-item",
 			"ycl-inline-message",
 			"ycl-quick-links",
 			"ycl-tabs",

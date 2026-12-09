@@ -22,6 +22,8 @@
 
 .video__inner {
   display: grid;
+  /* One column that never grows past the video's width for a long word (a web address). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--size-spacing-3);
   width: 100%;
   max-width: var(--video-width);
