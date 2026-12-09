@@ -202,16 +202,16 @@ describe("ycl-data-table on a 375px screen", () => {
 			const el = mount(`
 				<ycl-data-table label="Links">
 					<table>
-						<thead><tr><th>Name</th></tr></thead>
+						<thead><tr><th>Name</th><th>Link</th></tr></thead>
 						<tbody>
-							<tr><td><ycl-text-link href="https://example.com/a">Typography</ycl-text-link></td></tr>
+							<tr><th scope="row"><ycl-text-link href="https://example.com/h">Typography</ycl-text-link></th><td><ycl-text-link href="https://example.com/a">Typography</ycl-text-link></td></tr>
 							<tr><td><ycl-text-link href="https://example.com/b">Typography</ycl-text-link></td></tr>
 						</tbody>
 					</table>
 				</ycl-data-table>`);
 			await settle();
 			el.querySelectorAll("ycl-text-link").forEach((link, i) => {
-				const background = getComputedStyle(link.closest("td")).backgroundColor;
+				const background = getComputedStyle(link.closest("td, th")).backgroundColor;
 				const anchor = shadowOf(link).querySelector("a");
 				expect(getComputedStyle(anchor).textShadow, `row ${i + 1}`).toContain(background);
 			});

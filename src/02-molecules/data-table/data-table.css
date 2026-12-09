@@ -78,6 +78,11 @@ ycl-data-table tbody tr:nth-child(even of :not([hidden])) td {
   color: var(--color-basic-black);
 }
 
+/* Row headers keep the table atom's gray-200 fill, so their links' halo matches it. */
+ycl-data-table tbody th {
+  --color-text-shadow: var(--color-gray-200);
+}
+
 ycl-data-table tbody tr:nth-last-child(1 of :not([hidden])) :is(td, th) {
   border-bottom: var(--size-thickness-2) solid var(--color-gray-700);
 }
