@@ -68,11 +68,13 @@ ycl-data-table [aria-sort] .data-table__sort-icon {
    visible so the pattern holds while filtering. */
 ycl-data-table tbody tr:nth-child(odd of :not([hidden])) td {
   background-color: var(--color-gray-100);
+  --color-text-shadow: var(--color-gray-100);
   color: var(--color-gray-700);
 }
 
 ycl-data-table tbody tr:nth-child(even of :not([hidden])) td {
   background-color: var(--color-basic-white);
+  --color-text-shadow: var(--color-basic-white);
   color: var(--color-basic-black);
 }
 
