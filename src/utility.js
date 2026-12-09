@@ -119,6 +119,12 @@ function linkIconWrapper(svg) {
 	return wrapper;
 }
 
+// Removes a link's icon along with its .link-icon wrapper, plus any stray wrapper left in the link.
+export function removeLinkIcon(icon, link) {
+	if (icon) (icon.closest(".link-icon") ?? icon).remove();
+	link.querySelectorAll(":scope > .link-icon").forEach((wrapper) => wrapper.remove());
+}
+
 export function updateLinkIcon(icon, link, currentURL) {
 	// pathname excludes the query string and hash, so "file.pdf?x=1#page=2" still reads as "pdf"
 	const extension = link.pathname.split(".").pop().toLowerCase();
@@ -126,9 +132,7 @@ export function updateLinkIcon(icon, link, currentURL) {
 	// mailto:, tel:, etc. have an origin of "null", so only http(s) links can be external
 	const isWebLink = link.protocol === "http:" || link.protocol === "https:";
 
-	// Remove the previous icon along with its wrapper
-	if (icon) (icon.closest(".link-icon") ?? icon).remove();
-	link.querySelectorAll(":scope > .link-icon").forEach((wrapper) => wrapper.remove());
+	removeLinkIcon(icon, link);
 
 	let svg;
 	if (isWebLink && downloadExts.includes(extension)) { // Download link

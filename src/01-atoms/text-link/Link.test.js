@@ -40,6 +40,20 @@ describe("ycl-text-link", () => {
 		expect(shown()).toHaveLength(1);
 		expect(shown()[0].ariaLabel).toBe("(link is external)");
 	});
+
+	it.each([
+		["external", `href="https://example.com/"`],
+		["download", `href="https://example.com/report.pdf"`],
+		["new-window", `href="/about" target="_blank"`],
+	])("drops the %s icon's wrapper when the chevron is turned on", (_, attrs) => {
+		const element = mount(`<ycl-text-link ${attrs}>Out</ycl-text-link>`);
+		expect(link(element).querySelectorAll(".link-icon")).toHaveLength(1);
+		element.setAttribute("chevron", "");
+		expect(link(element).querySelectorAll(".link-icon")).toHaveLength(0);
+		const icons = link(element).querySelectorAll(".fa-icon");
+		expect(icons).toHaveLength(1);
+		expect(icons[0].classList).toContain("link__chevron");
+	});
 });
 
 describe("text-link icon wrapping", () => {

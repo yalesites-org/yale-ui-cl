@@ -46,7 +46,7 @@ export class TextLink extends HTMLElement {
 	#updateIcon() {
 		const icon = this.#shadow.querySelector(".fa-icon");
 		if (this.chevron) {
-			icon?.remove();
+			Util.removeLinkIcon(icon, this.link);
 			this.link.insertAdjacentHTML("beforeend", iconSvg("angle-right", "fa-icon link__chevron"));
 		} else {
 			Util.updateLinkIcon(icon, this.link, currentURL);
