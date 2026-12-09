@@ -62,4 +62,5 @@ export { Tiles } from "./03-organisms/tiles/Tiles.js";
 export { TileItem } from "./03-organisms/tiles/TileItem.js";
 export { FactsAndFigures } from "./03-organisms/facts-and-figures/FactsAndFigures.js";
 export { FactsAndFiguresItem } from "./03-organisms/facts-and-figures/FactsAndFiguresItem.js";
+export { SectionHeader } from "./02-molecules/section-header/SectionHeader.js";
 export { SiteFooter } from "./03-organisms/site-footer/SiteFooter.js";
