@@ -23,6 +23,18 @@
   }
 }
 
+/* 64px under the heading from 992px up, 40px below it, matching the YaleSites gallery heading. */
+.gallery__heading {
+  display: block;
+  margin-bottom: var(--size-spacing-10);
+}
+
+@media (max-width: 991.95px) {
+  .gallery__heading {
+    margin-bottom: var(--size-spacing-8);
+  }
+}
+
 .gallery__list {
   display: grid;
   grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
