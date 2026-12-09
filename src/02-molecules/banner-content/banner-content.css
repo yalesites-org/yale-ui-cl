@@ -1,37 +1,5 @@
-/* Custom elements default to display: inline. */
 :host(ycl-banner-content) {
   display: block;
-  /* The site gutter is a YaleSites layout variable, not a token, so it's rebuilt here from the
-     spacing tokens it steps through. */
-  --banner-content-gutter: var(--size-spacing-5);
-}
-
-/* 768px is --break-m */
-@media (min-width: 768px) {
-  :host(ycl-banner-content) {
-    --banner-content-gutter: var(--size-spacing-6);
-  }
-}
-
-/* 992px is --break-l */
-@media (min-width: 992px) {
-  :host(ycl-banner-content) {
-    --banner-content-gutter: var(--size-spacing-7);
-  }
-}
-
-/* 1200px is --break-xl */
-@media (min-width: 1200px) {
-  :host(ycl-banner-content) {
-    --banner-content-gutter: var(--size-spacing-8);
-  }
-}
-
-/* 1400px is --break-2xl */
-@media (min-width: 1400px) {
-  :host(ycl-banner-content) {
-    --banner-content-gutter: var(--size-spacing-10);
-  }
 }
 
 .banner-content {
@@ -101,7 +69,7 @@
   align-items: flex-start;
   gap: var(--size-spacing-6);
   box-sizing: border-box;
-  padding: var(--size-spacing-6) var(--banner-content-gutter) var(--size-spacing-7);
+  padding: var(--size-spacing-6) var(--size-spacing-site-gutter) var(--size-spacing-7);
 }
 
 .banner-content[data-banner-placement="contained"] {
@@ -110,9 +78,9 @@
 
 .banner-content[data-banner-placement="full"] .banner-content__inner {
   width: 100%;
-  max-width: calc(var(--size-component-layout-width-site) + (var(--banner-content-gutter) * 2));
+  max-width: calc(var(--size-component-layout-width-site) + (var(--size-spacing-site-gutter) * 2));
   margin-inline: auto;
-  padding-inline: var(--banner-content-gutter);
+  padding-inline: var(--size-spacing-site-gutter);
 }
 
 /* Stacked below 992px, centered and right-aligned actions line up with the text. Wide screens put
@@ -155,6 +123,12 @@
 
 /* Slotted headings keep their semantics but take the banner heading's type style.
    !important is needed because, without it, the document's h1-h6 rules beat ::slotted(). */
+.banner-content__text {
+  /* A flex item defaults to min-width: auto, so an unbroken long word would hold it open. */
+  min-width: 0;
+  max-width: 100%;
+}
+
 .banner-content__heading {
   font: var(--font-style-heading-h2-yale-new);
   font-variant-numeric: oldstyle-nums;

@@ -11,6 +11,15 @@
 @layer reset {
   :host {
     box-sizing: border-box;
+    /* The body's overflow-wrap (typography.css) only reaches a component when the page loads
+       yale-ui-cl.css, so each host sets it too; it inherits into shadow and slotted text. */
+    overflow-wrap: break-word;
+    /* A flex or grid item won't shrink below its min-content width, which a long word (a pasted
+       web address) sets, so a component placed in a flex or grid row would overflow it. Letting
+       the host shrink lets that word break instead, as YaleSites does with min-width: 0 on grid
+       children. Controls and other inline-sized atoms set min-width: auto back in their own
+       component CSS, which layers above this. */
+    min-width: 0;
   }
 
   *,
@@ -60,5 +69,15 @@
 
   .slotted-text ::slotted(:last-child) {
     margin-bottom: 0;
+  }
+}
+
+/* Every component sets a :host display, which beats the browser's own [hidden] { display: none },
+   so the hidden attribute would do nothing. This restores it for all of them. It sits in util, the
+   last layer, so no components.* rule can override it. (On a page that loads yale-ui-cl.css,
+   normalize's document-level [hidden] rule also hides them.) */
+@layer util {
+  :host([hidden]) {
+    display: none;
   }
 }

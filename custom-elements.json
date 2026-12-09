@@ -8,7 +8,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A button styled as a call to action. Renders a `<button>`, or a link when given an href.",
+          "description": "A button styled as a call to action. Renders a `button` element, or a link when given an href.",
           "name": "Button",
           "slots": [
             {
@@ -120,7 +120,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A form-associated checkbox with its label. Group several inside a `<fieldset>` with a `<legend>`.",
+          "description": "A form-associated checkbox with its label. Group several inside a `fieldset` element with a `legend`.",
           "name": "Checkbox",
           "slots": [
             {
@@ -767,7 +767,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Styles a slotted `<ul>` or `<ol>` as a taxonomy list.",
+          "description": "Styles a slotted `ul` or `ol` element as a taxonomy list.",
           "name": "List",
           "slots": [
             {
@@ -816,7 +816,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A form-associated radio button with its label. Radios with the same name form a group; wrap a group in a `<fieldset>` with a `<legend>`.",
+          "description": "A form-associated radio button with its label. Radios with the same name form a group; wrap a group in a `fieldset` element with a `legend`.",
           "name": "Radio",
           "slots": [
             {
@@ -960,7 +960,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A form-associated select field with label, instructions and error text. Put `<option>` and `<optgroup>` elements inside; they are moved into the internal `<select>` rather than slotted.",
+          "description": "A form-associated select field with label, instructions and error text. Put `option` and `optgroup` elements inside; they are moved into the internal `select` element rather than slotted.",
           "name": "SelectInput",
           "slots": [
             {
@@ -1058,7 +1058,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A styled, horizontally scrollable wrapper for a `<table>`.",
+          "description": "A styled, horizontally scrollable wrapper for a `table` element.",
           "name": "Table",
           "slots": [
             {
@@ -1497,6 +1497,62 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/01-atoms/wordmark/Wordmark.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The Yale wordmark, linked to yale.edu by default.",
+          "name": "Wordmark",
+          "cssProperties": [
+            {
+              "description": "Height of the mark; the width follows. Defaults to var(--size-spacing-8).",
+              "name": "--size-wordmark"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "description": "Link target. Defaults to https://www.yale.edu; empty renders the mark with no link."
+            },
+            {
+              "type": {
+                "text": "\"blue-yale\"|\"white\""
+              },
+              "description": "Blue for light backgrounds, white for dark ones. Defaults to blue-yale.",
+              "name": "color"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-wordmark",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Wordmark",
+          "declaration": {
+            "name": "Wordmark",
+            "module": "src/01-atoms/wordmark/Wordmark.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-wordmark",
+          "declaration": {
+            "name": "Wordmark",
+            "module": "src/01-atoms/wordmark/Wordmark.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/02-molecules/accordions/Accordion.js",
       "declarations": [
         {
@@ -1749,6 +1805,62 @@
           "declaration": {
             "name": "AudioPlayer",
             "module": "src/02-molecules/audio/AudioPlayer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/02-molecules/background-video/BackgroundVideo.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A muted, looping video that plays behind content, with a pause/play button (WCAG 2.2.2).\nWith prefers-reduced-motion it does not autoplay and shows the poster image.",
+          "name": "BackgroundVideo",
+          "slots": [
+            {
+              "description": "Content placed over the video.",
+              "name": ""
+            }
+          ],
+          "attributes": [
+            {
+              "name": "src",
+              "type": {
+                "text": "string"
+              },
+              "description": "URL of the video file."
+            },
+            {
+              "name": "poster",
+              "type": {
+                "text": "string"
+              },
+              "description": "Image shown before the video loads and over the video while it is paused."
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-background-video",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "BackgroundVideo",
+          "declaration": {
+            "name": "BackgroundVideo",
+            "module": "src/02-molecules/background-video/BackgroundVideo.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-background-video",
+          "declaration": {
+            "name": "BackgroundVideo",
+            "module": "src/02-molecules/background-video/BackgroundVideo.js"
           }
         }
       ]
@@ -2197,11 +2309,74 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/02-molecules/container/Container.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A spacing container. It centers its content, caps it at a layout width and pads it with the\nsite gutter, all from the spacing tokens. UICL ships no page or section layouts: arrange the\ncontent inside however the page needs. Keep full-width pieces (banners, header, footer)\noutside the container, or they lose their edge-to-edge look.",
+          "name": "Container",
+          "slots": [
+            {
+              "description": "The content to wrap.",
+              "name": ""
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "\"site\"|\"content\"|\"highlight\"|\"max\"|\"full\""
+              },
+              "description": "Widest the content gets. Defaults to site. full has no cap.",
+              "name": "width"
+            },
+            {
+              "type": {
+                "text": "\"none\"|\"section\""
+              },
+              "description": "Space above and below. section adds the page section spacing. Defaults to none.",
+              "name": "spacing"
+            },
+            {
+              "type": {
+                "text": "\"none\""
+              },
+              "description": "none drops the side padding, for a container nested in another.",
+              "name": "gutter"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-container",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Container",
+          "declaration": {
+            "name": "Container",
+            "module": "src/02-molecules/container/Container.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-container",
+          "declaration": {
+            "name": "Container",
+            "module": "src/02-molecules/container/Container.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/02-molecules/data-table/DataTable.js",
       "declarations": [
         {
           "kind": "class",
-          "description": "Adds search and column sorting to a slotted `<table>`. Set aria-sort on a header to presort; add data-no-sort to a header to make it unsortable; put data-sort-value on a cell to sort by that instead of its text.",
+          "description": "Adds search and column sorting to a slotted `table` element. Set aria-sort on a header to presort; add data-no-sort to a header to make it unsortable; put data-sort-value on a cell to sort by that instead of its text.",
           "name": "DataTable",
           "slots": [
             {
@@ -2527,6 +2702,13 @@
               "description": "none hides the icon."
             },
             {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible name of the message's landmark; give each message on a page its own. Defaults to \"information\"."
+            },
+            {
               "type": {
                 "text": "\"primary\"|\"secondary\"|\"tertiary\"|\"accent-1\"|\"accent-2\""
               },
@@ -2656,6 +2838,16 @@
           "kind": "class",
           "description": "One or two columns of links, each with an optional heading. Each child goes to the column named by its slot attribute.",
           "name": "LinkGroup",
+          "cssProperties": [
+            {
+              "description": "Divider color. Defaults to var(--color-gray-700); set it on a dark surface.",
+              "name": "--color-link-group-border"
+            },
+            {
+              "description": "Link hover color. Defaults to the inherited --color-link-base.",
+              "name": "--color-link-group-hover"
+            }
+          ],
           "slots": [
             {
               "description": "Heading of column one.",
@@ -2779,6 +2971,105 @@
           "declaration": {
             "name": "Modal",
             "module": "src/02-molecules/modal/Modal.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/02-molecules/nav-menu/NavMenu.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "One navigation menu entry: a link, or a dropdown toggle when it has ycl-nav-menu-item children (one level only).",
+          "name": "NavMenuItem",
+          "attributes": [
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Text of the link or toggle.",
+              "name": "label"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Link target. Not used on an item with children.",
+              "name": "href"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Marks the link to the current page. Not used on an item with children.",
+              "name": "current"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-nav-menu-item",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "Site navigation menu with dropdowns. Children are ycl-nav-menu-item elements.",
+          "name": "NavMenu",
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible name of the navigation landmark. Defaults to Main."
+            },
+            {
+              "name": "layout",
+              "type": {
+                "text": "\"horizontal\"|\"vertical\""
+              },
+              "description": "Horizontal floats dropdowns below their toggles; vertical expands them inline. Defaults to horizontal."
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-nav-menu",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "NavMenuItem",
+          "declaration": {
+            "name": "NavMenuItem",
+            "module": "src/02-molecules/nav-menu/NavMenu.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "NavMenu",
+          "declaration": {
+            "name": "NavMenu",
+            "module": "src/02-molecules/nav-menu/NavMenu.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-nav-menu-item",
+          "declaration": {
+            "name": "NavMenuItem",
+            "module": "src/02-molecules/nav-menu/NavMenu.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-nav-menu",
+          "declaration": {
+            "name": "NavMenu",
+            "module": "src/02-molecules/nav-menu/NavMenu.js"
           }
         }
       ]
@@ -2921,7 +3212,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Accessible name of the navigation. Defaults to \"Pagination\"."
+              "description": "Accessible name of the navigation. Defaults to \"Pagination\", also when blank."
             }
           ],
           "superclass": {
@@ -4012,6 +4303,125 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/03-organisms/calendar/Calendar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "One event shown by a ycl-calendar. Renders nothing itself.",
+          "name": "CalendarEvent",
+          "slots": [
+            {
+              "description": "The event title, as plain text.",
+              "name": ""
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Start, as an ISO 8601 date (\"2026-11-12\", all day) or local date-time (\"2026-11-12T16:00\").",
+              "name": "start"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Optional end, in the same form. A later date makes a multi-day event.",
+              "name": "end"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Optional link to the event's page.",
+              "name": "href"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Optional place.",
+              "name": "location"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-calendar-event",
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "A compact month calendar beside a list of the month's events. Children are ycl-calendar-event elements.\nToday is selected on load and the list runs from the selected day to the end of the month.",
+          "name": "Calendar",
+          "attributes": [
+            {
+              "name": "month",
+              "type": {
+                "text": "string"
+              },
+              "description": "Month to show first, as YYYY-MM. Defaults to the month of today."
+            },
+            {
+              "name": "today",
+              "type": {
+                "text": "string"
+              },
+              "description": "Overrides today's date, as YYYY-MM-DD (for demos and tests)."
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible name of the calendar. Defaults to \"Event calendar\"."
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-calendar",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "CalendarEvent",
+          "declaration": {
+            "name": "CalendarEvent",
+            "module": "src/03-organisms/calendar/Calendar.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "Calendar",
+          "declaration": {
+            "name": "Calendar",
+            "module": "src/03-organisms/calendar/Calendar.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-calendar-event",
+          "declaration": {
+            "name": "CalendarEvent",
+            "module": "src/03-organisms/calendar/Calendar.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-calendar",
+          "declaration": {
+            "name": "Calendar",
+            "module": "src/03-organisms/calendar/Calendar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/03-organisms/content-spotlight-portrait/ContentSpotlightPortrait.js",
       "declarations": [
         {
@@ -4100,6 +4510,70 @@
           "declaration": {
             "name": "ContentSpotlightPortrait",
             "module": "src/03-organisms/content-spotlight-portrait/ContentSpotlightPortrait.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/03-organisms/site-footer/SiteFooter.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The Yale site footer. The Yale wordmark, the accessibility and privacy links and the copyright line are always shown;\neverything else is optional. It renders its own `footer` landmark, so use it as the page footer rather than inside\nanother `footer` element, in a block-level, full-width context (its layout follows its own width).",
+          "name": "SiteFooter",
+          "slots": [
+            {
+              "description": "Free content beside the wordmark, such as an address or a short paragraph.",
+              "name": ""
+            },
+            {
+              "description": "Footer links, usually a ycl-link-group.",
+              "name": "links"
+            },
+            {
+              "description": "Social media links, usually a ycl-social-links.",
+              "name": "social"
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessibility link target. Defaults to Yale's accessibility page; empty uses the default.",
+              "name": "accessibility-href"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Privacy link target. Defaults to Yale's privacy statement; empty uses the default.",
+              "name": "privacy-href"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-site-footer",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SiteFooter",
+          "declaration": {
+            "name": "SiteFooter",
+            "module": "src/03-organisms/site-footer/SiteFooter.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-site-footer",
+          "declaration": {
+            "name": "SiteFooter",
+            "module": "src/03-organisms/site-footer/SiteFooter.js"
           }
         }
       ]

@@ -62,6 +62,19 @@ describe("ycl-banner-content", () => {
 		expect(part(element, ".banner-content__actions").hidden).toBe(false);
 	});
 
+	it("keeps the actions area hidden when a wrapper forwards an empty actions slot", async () => {
+		const wrapper = document.createElement("div");
+		wrapper.attachShadow({ mode: "open" }).innerHTML = `<ycl-banner-content><ycl-heading level="2" slot="heading">Title</ycl-heading><slot name="actions" slot="actions"></slot></ycl-banner-content>`;
+		document.body.append(wrapper);
+		await settle();
+		const element = wrapper.shadowRoot.querySelector("ycl-banner-content");
+		expect(part(element, ".banner-content__actions").hidden).toBe(true);
+		wrapper.append(Object.assign(document.createElement("ycl-cta-link"), { slot: "actions", textContent: "Go" }));
+		await settle();
+		expect(part(element, ".banner-content__actions").hidden).toBe(false);
+		wrapper.remove();
+	});
+
 	it("is a block, and a contained placement boxes the whole panel, background included", () => {
 		const contained = mount(markup());
 		const full = mount(markup(' placement="full"'));
@@ -82,7 +95,7 @@ describe("ycl-banner-content", () => {
 	it("insets the contained text by the site gutter", () => {
 		const element = mount(markup());
 		const probe = document.createElement("div");
-		probe.style.paddingLeft = "var(--banner-content-gutter)";
+		probe.style.paddingLeft = "var(--size-spacing-site-gutter)";
 		part(element, ".banner-content").append(probe);
 		const gutter = getComputedStyle(probe).paddingLeft;
 		expect(getComputedStyle(part(element, ".banner-content__inner")).paddingLeft).toBe(gutter);

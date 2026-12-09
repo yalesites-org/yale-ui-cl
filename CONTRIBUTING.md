@@ -37,3 +37,5 @@ counts. CI checks it.
 2. Add `@import "<path>" layer(components.<name>);` to `src/styles/base.css`.
 3. Use token custom properties (such as `--color-blue-yale`), not hardcoded values.
 4. Add a story (`Name.stories.js`) and a unit test (`Name.test.js`) in the same folder.
+5. Draw icons from Font Awesome Free (see `src/01-atoms/icons/icons.js`), never Font Awesome Pro.
+   The package is public on npm, and the build fails if any output contains Pro artwork.
