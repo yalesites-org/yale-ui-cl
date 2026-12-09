@@ -1,10 +1,7 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./card-collection.css?inline";
 import "../../02-molecules/section-header/SectionHeader.js";
-
-// Whether a slot has anything to show. Whitespace-only text (template formatting) doesn't count.
-const hasContent = (slot) => slot.assignedNodes({ flatten: true })
-	.some((node) => node.nodeType === Node.ELEMENT_NODE || node.textContent.trim() !== "");
+import { slotHasVisibleContent as hasContent } from "../../utility.js";
 
 // The header slots are forwarded into ycl-section-header, which hides each empty part itself.
 const cardCollectionTemplate = document.createElement("template");
@@ -36,6 +33,7 @@ export class CardCollection extends HTMLElement {
 	#header;
 	#headerSlots;
 	#cardSlot;
+	#observer;
 	// The layout the collection last wrote on each card, so it never overwrites one the author chose.
 	#written = new WeakMap();
 
@@ -54,7 +52,17 @@ export class CardCollection extends HTMLElement {
 
 		for (const slot of this.#headerSlots) slot.addEventListener("slotchange", () => this.#renderHeader());
 		this.#cardSlot.addEventListener("slotchange", () => this.#syncCardLayouts());
-		this.#renderHeader();
+		// slotchange does not fire when text changes inside an already-slotted element.
+		this.#observer = new MutationObserver(() => this.#refreshHeader());
+	}
+
+	connectedCallback() {
+		this.#observer.observe(this, { childList: true, subtree: true, characterData: true });
+		this.#refreshHeader();
+	}
+
+	disconnectedCallback() {
+		this.#observer.disconnect();
 	}
 
 	attributeChangedCallback(name, oldValue, newValue) {
@@ -73,6 +81,13 @@ export class CardCollection extends HTMLElement {
 		const [heading, text, link] = this.#headerSlots;
 		this.#header.hidden = !hasContent(heading) && !hasContent(text)
 			&& !(this.getAttribute("link-href") && hasContent(link));
+	}
+
+	// ycl-section-header watches only its own children, which here are this collection's slots, so it
+	// misses text changes inside the author's slotted elements. Tell it to render again.
+	#refreshHeader() {
+		this.#renderHeader();
+		this.#header.refresh();
 	}
 
 	#syncCardLayouts() {

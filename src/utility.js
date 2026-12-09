@@ -24,6 +24,14 @@ export function slotHasContent(slot) {
 	);
 }
 
+// Stricter than slotHasContent: empty wrapper elements (an empty <span slot="heading"> from a template
+// whose value rendered blank) don't count either. An element counts when it has text or is media.
+export function slotHasVisibleContent(slot) {
+	return slot.assignedNodes({ flatten: true }).some((node) => (node.nodeType === Node.ELEMENT_NODE
+		? node.textContent.trim() || node.matches("img, svg, picture")
+		: node.textContent.trim()));
+}
+
 // Runs onChange(filled) now and whenever the slot gains or loses content, so empty optional parts
 // can be hidden instead of leaving stray spacing.
 export function watchSlot(slot, onChange) {

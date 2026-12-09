@@ -42,6 +42,48 @@ describe("ycl-card-collection", () => {
 		expect(header(element).hidden).toBe(false);
 	});
 
+	it("shows a header whose text is filled in after load", async () => {
+		const element = mount(`<ycl-card-collection link-href="/news">
+			<span slot="heading"></span>
+			<span slot="text"></span>
+			<span slot="link"></span>
+			${contentCards}
+		</ycl-card-collection>`);
+		await settle();
+		expect(header(element).hidden).toBe(true);
+		const headerShadow = shadowOf(header(element));
+		element.querySelector('[slot="text"]').textContent = "Latest stories";
+		await settle();
+		expect(header(element).hidden).toBe(false);
+		expect(headerShadow.querySelector(".section-header__text").hidden).toBe(false);
+		element.querySelector('[slot="heading"]').textContent = "Latest News";
+		await settle();
+		expect(headerShadow.querySelector("ycl-heading").hidden).toBe(false);
+		element.querySelector('[slot="link"]').append("View all");
+		await settle();
+		expect(headerShadow.querySelector("ycl-text-link").hidden).toBe(false);
+	});
+
+	it("hides the header when its slotted wrappers are empty", async () => {
+		const element = mount(`<ycl-card-collection link-href="/news">
+			<span slot="heading"></span>
+			<span slot="text"> </span>
+			<span slot="link"></span>
+			${contentCards}
+		</ycl-card-collection>`);
+		await settle();
+		expect(header(element).hidden).toBe(true);
+	});
+
+	it("counts an image as header content", async () => {
+		const element = mount(`<ycl-card-collection>
+			<img slot="heading" alt="News">
+			${contentCards}
+		</ycl-card-collection>`);
+		await settle();
+		expect(header(element).hidden).toBe(false);
+	});
+
 	it("keeps the header hidden when the link has text but no href", async () => {
 		const element = mount(`<ycl-card-collection><span slot="link">View all</span>${contentCards}</ycl-card-collection>`);
 		await settle();
