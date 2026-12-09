@@ -65,6 +65,7 @@ The import path is the tag without its `ycl-` prefix (`ycl-accordion` is `yale-u
 | `ycl-wrapped-callout` | Callout box with body text wrapping around it |
 | `ycl-quote-callout` | Large quote with attribution |
 | `ycl-pull-quote` | Quote set off from the text |
+| `ycl-banner-content` | Heading, text and actions that sit on top of a banner |
 | `ycl-action-banner` | Banner with image, text and actions |
 | `ycl-image-banner` | Large image banner |
 | `ycl-page-title` | The page's h1 title area |
@@ -79,9 +80,12 @@ The import path is the tag without its `ycl-` prefix (`ycl-accordion` is `yale-u
 | `ycl-custom-card` | Card with heading, text, image |
 | `ycl-content-card` | Card for a post, event, profile or resource |
 | `ycl-directory-listing-card` | Person card with contact details |
-| `ycl-tile-item` | Colored tile |
-| `ycl-facts-and-figures` | Statistic with supporting text |
+| `ycl-tiles` | Grid of colored tiles; contains `ycl-tile-item` |
+| `ycl-tile-item` | One colored tile |
+| `ycl-facts-and-figures` | Group of statistics with heading, intro, link and background image; contains `ycl-facts-and-figures-item` |
+| `ycl-facts-and-figures-item` | One statistic with supporting text |
 | `ycl-link-group` | One or two columns of links |
+| `ycl-section-header` | Optional heading, intro text and link above a group of items |
 | `ycl-link-grid` | Up to four columns of links |
 | `ycl-quick-links` | Heading, description and a list of links |
 | `ycl-link-skip` | "Skip to main content" link |
@@ -109,7 +113,7 @@ The import path is the tag without its `ycl-` prefix (`ycl-accordion` is `yale-u
 - Use tag names exactly as listed. Every tag starts with `ycl-`. Do not invent tags or drop the prefix (there is no `cta-link` or `yc-table`).
 - Attributes are kebab-case (`overlay-image`, `button-alignment`). Use only the values the manifest lists. Boolean attributes are on when present (`<ycl-accordion-item expanded>`).
 - Put content into a named slot with `slot="name"` on a direct child: `<ycl-heading slot="heading">`. Children with no `slot` attribute go into the default slot.
-- Child elements go directly inside their parent: `ycl-accordion-item` in `ycl-accordion`, `ycl-callout-item` in `ycl-callout`, `ycl-tab` in `ycl-tabs`, `ycl-calendar-event` in `ycl-calendar`, `ycl-taxonomy-display-item` in `ycl-taxonomy-display`, `ycl-related-content-item` in `ycl-related-content`, `ycl-nav-menu-item` in `ycl-nav-menu` (or in one `ycl-nav-menu-item`, for a dropdown; no deeper).
+- Child elements go directly inside their parent: `ycl-accordion-item` in `ycl-accordion`, `ycl-callout-item` in `ycl-callout`, `ycl-tab` in `ycl-tabs`, `ycl-calendar-event` in `ycl-calendar`, `ycl-tile-item` in `ycl-tiles`, `ycl-facts-and-figures-item` in `ycl-facts-and-figures`, `ycl-taxonomy-display-item` in `ycl-taxonomy-display`, `ycl-related-content-item` in `ycl-related-content`, `ycl-nav-menu-item` in `ycl-nav-menu` (or in one `ycl-nav-menu-item`, for a dropdown; no deeper).
 - Use `ycl-heading` for headings inside components, with the right `level` for the page outline.
 - Options are attributes, never `class`. `ycl-cta-link` and `ycl-button` take `variant` (`filled`, the default, or `outline`), `outline-weight` (`1`, `2` or `4`), `animate` and `radius` (for example `variant="outline" radius="pill" animate="wipe"`); leave `animate` off for the default fade. `ycl-list` takes `type="tags"` or `type="categories"`. `ycl-text-input`, `ycl-text-area` and `ycl-select-input` take the boolean `required`. `ycl-text-link` has no style options.
 
