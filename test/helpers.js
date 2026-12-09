@@ -46,6 +46,11 @@ export function mount(html) {
 	return element;
 }
 
+// The story module documenting a tag: the one whose component it is or, for an item element with
+// no story of its own, the group story that lists it in subcomponents.
+export const storyFor = (stories, tag) =>
+	stories.find(({ default: meta }) => meta.component === tag || Object.values(meta.subcomponents ?? {}).includes(tag));
+
 // A pasted web address: no spaces or hyphens to wrap at, and wider than a phone screen.
 export const longAddress = "https://www.example.yale.edu/departments/divinityschoolfinancialaidandadmissionsinformationforprospectivestudents";
 

@@ -58,6 +58,37 @@ export function ctaVariants(host) {
 		.join(" ");
 }
 
+// A group option copied onto a group's items (ycl-tiles, ycl-facts-and-figures). A null value
+// removes it from the items. Unchanged items are skipped so they don't rerun attributeChangedCallback.
+export function forwardAttribute(targets, name, value) {
+	targets.forEach((target) => {
+		if (target.getAttribute(name) === value) return;
+		if (value === null) target.removeAttribute(name);
+		else target.setAttribute(name, value);
+	});
+}
+
+// Copies each of the named options the host has onto its items.
+export function forwardAttributes(host, names, targets) {
+	names.forEach((name) => {
+		if (host.hasAttribute(name)) forwardAttribute(targets, name, host.getAttribute(name));
+	});
+}
+
+// Lists each node in its own <li> in a manual-slotAssignment shadow root, so assistive tech gets
+// real list markup (a named slot can only project into one place).
+export function slotEachInListItem(list, nodes, className) {
+	const slots = nodes.map(() => document.createElement("slot"));
+	list.replaceChildren(...slots.map((slot) => {
+		const item = document.createElement("li");
+		item.className = className;
+		item.appendChild(slot);
+		return item;
+	}));
+	// Assign once the slots are in the shadow root, rather than relying on assignment surviving insertion.
+	slots.forEach((slot, i) => slot.assign(nodes[i]));
+}
+
 export function createErrorIcon() {
 		const errorIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 		const errorIconPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
