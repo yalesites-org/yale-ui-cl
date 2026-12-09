@@ -15,7 +15,7 @@ selectInputTemplate.innerHTML = `
 `;
 
 /**
- * A form-associated select field with label, instructions and error text. Put `<option>` and `<optgroup>` elements inside; they are moved into the internal `<select>` rather than slotted.
+ * A form-associated select field with label, instructions and error text. Put `option` and `optgroup` elements inside; they are moved into the internal `select` element rather than slotted.
  * @attr {boolean} required - Makes a choice required.
  * @attr {string} placeholder - Placeholder text.
  * @attr {string} name - The form field name.

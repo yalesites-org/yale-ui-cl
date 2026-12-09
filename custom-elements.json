@@ -8,7 +8,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A button styled as a call to action. Renders a `<button>`, or a link when given an href.",
+          "description": "A button styled as a call to action. Renders a `button` element, or a link when given an href.",
           "name": "Button",
           "slots": [
             {
@@ -120,7 +120,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A form-associated checkbox with its label. Group several inside a `<fieldset>` with a `<legend>`.",
+          "description": "A form-associated checkbox with its label. Group several inside a `fieldset` element with a `legend`.",
           "name": "Checkbox",
           "slots": [
             {
@@ -767,7 +767,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Styles a slotted `<ul>` or `<ol>` as a taxonomy list.",
+          "description": "Styles a slotted `ul` or `ol` element as a taxonomy list.",
           "name": "List",
           "slots": [
             {
@@ -816,7 +816,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A form-associated radio button with its label. Radios with the same name form a group; wrap a group in a `<fieldset>` with a `<legend>`.",
+          "description": "A form-associated radio button with its label. Radios with the same name form a group; wrap a group in a `fieldset` element with a `legend`.",
           "name": "Radio",
           "slots": [
             {
@@ -960,7 +960,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A form-associated select field with label, instructions and error text. Put `<option>` and `<optgroup>` elements inside; they are moved into the internal `<select>` rather than slotted.",
+          "description": "A form-associated select field with label, instructions and error text. Put `option` and `optgroup` elements inside; they are moved into the internal `select` element rather than slotted.",
           "name": "SelectInput",
           "slots": [
             {
@@ -1058,7 +1058,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A styled, horizontally scrollable wrapper for a `<table>`.",
+          "description": "A styled, horizontally scrollable wrapper for a `table` element.",
           "name": "Table",
           "slots": [
             {
@@ -1811,6 +1811,133 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/02-molecules/background-video/BackgroundVideo.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A muted, looping video that plays behind content, with a pause/play button (WCAG 2.2.2).\nWith prefers-reduced-motion it does not autoplay and shows the poster image.",
+          "name": "BackgroundVideo",
+          "slots": [
+            {
+              "description": "Content placed over the video.",
+              "name": ""
+            }
+          ],
+          "attributes": [
+            {
+              "name": "src",
+              "type": {
+                "text": "string"
+              },
+              "description": "URL of the video file."
+            },
+            {
+              "name": "poster",
+              "type": {
+                "text": "string"
+              },
+              "description": "Image shown before the video loads and over the video while it is paused."
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-background-video",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "BackgroundVideo",
+          "declaration": {
+            "name": "BackgroundVideo",
+            "module": "src/02-molecules/background-video/BackgroundVideo.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-background-video",
+          "declaration": {
+            "name": "BackgroundVideo",
+            "module": "src/02-molecules/background-video/BackgroundVideo.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/02-molecules/banner-content/BannerContent.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The heading, text and actions that sit on top of a banner. Banners compose this instead of\neach carrying their own copy.",
+          "name": "BannerContent",
+          "slots": [
+            {
+              "description": "The heading, such as a ycl-heading.",
+              "name": "heading"
+            },
+            {
+              "description": "The text.",
+              "name": ""
+            },
+            {
+              "description": "Links or buttons, such as ycl-cta-link elements.",
+              "name": "actions"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "theme",
+              "type": {
+                "text": "\"primary\"|\"secondary\"|\"tertiary\"|\"accent-1\"|\"accent-2\""
+              },
+              "description": "Color option, from the page palette. Defaults to primary."
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "\"contained\"|\"full\""
+              },
+              "description": "contained keeps the content in a box of its own width, as when it overlays part of a banner; full lets it span the whole banner width. Defaults to contained."
+            },
+            {
+              "name": "button-alignment",
+              "type": {
+                "text": "\"left\"|\"center\"|\"right\""
+              },
+              "description": "Alignment of the actions. Defaults to right when placement is full and left otherwise. In a full placement at 992px and up, left drops the actions onto their own row under the text."
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-banner-content",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "BannerContent",
+          "declaration": {
+            "name": "BannerContent",
+            "module": "src/02-molecules/banner-content/BannerContent.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-banner-content",
+          "declaration": {
+            "name": "BannerContent",
+            "module": "src/02-molecules/banner-content/BannerContent.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/02-molecules/callout/Callout.js",
       "declarations": [
         {
@@ -2249,7 +2376,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Adds search and column sorting to a slotted `<table>`. Set aria-sort on a header to presort; add data-no-sort to a header to make it unsortable; put data-sort-value on a cell to sort by that instead of its text.",
+          "description": "Adds search and column sorting to a slotted `table` element. Set aria-sort on a header to presort; add data-no-sort to a header to make it unsortable; put data-sort-value on a cell to sort by that instead of its text.",
           "name": "DataTable",
           "slots": [
             {
@@ -2391,84 +2518,6 @@
           "declaration": {
             "name": "Embed",
             "module": "src/02-molecules/embed/Embed.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/02-molecules/facts-and-figures/FactsAndFigures.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "A statistic with supporting text and an optional icon.",
-          "name": "FactsAndFigures",
-          "slots": [
-            {
-              "description": "A decorative icon, such as a ycl-icon.",
-              "name": "icon"
-            },
-            {
-              "description": "The statistic.",
-              "name": "stat"
-            },
-            {
-              "description": "Supporting text.",
-              "name": ""
-            }
-          ],
-          "attributes": [
-            {
-              "type": {
-                "text": "\"default\"|\"primary\"|\"secondary\"|\"tertiary\"|\"accent-1\"|\"accent-2\""
-              },
-              "description": "Color option, from the page palette. Defaults to primary.",
-              "name": "theme"
-            },
-            {
-              "type": {
-                "text": "\"center\"|\"left\""
-              },
-              "description": "Text alignment. Defaults to center.",
-              "name": "alignment"
-            },
-            {
-              "type": {
-                "text": "\"basic\"|\"plain\""
-              },
-              "description": "basic draws a rule above the statistic. Defaults to basic.",
-              "name": "presentation"
-            },
-            {
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Adds horizontal padding, for a stat on its own on a colored background.",
-              "name": "padded"
-            }
-          ],
-          "superclass": {
-            "name": "HTMLElement"
-          },
-          "tagName": "ycl-facts-and-figures",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "FactsAndFigures",
-          "declaration": {
-            "name": "FactsAndFigures",
-            "module": "src/02-molecules/facts-and-figures/FactsAndFigures.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "ycl-facts-and-figures",
-          "declaration": {
-            "name": "FactsAndFigures",
-            "module": "src/02-molecules/facts-and-figures/FactsAndFigures.js"
           }
         }
       ]
@@ -2711,6 +2760,16 @@
           "kind": "class",
           "description": "One or two columns of links, each with an optional heading. Each child goes to the column named by its slot attribute.",
           "name": "LinkGroup",
+          "cssProperties": [
+            {
+              "description": "Divider color. Defaults to var(--color-gray-700); set it on a dark surface.",
+              "name": "--color-link-group-border"
+            },
+            {
+              "description": "Link hover color. Defaults to the inherited --color-link-base.",
+              "name": "--color-link-group-hover"
+            }
+          ],
           "slots": [
             {
               "description": "Heading of column one.",
@@ -3488,6 +3547,70 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/02-molecules/section-header/SectionHeader.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "An optional heading, intro text and link that sit above a group of items.\nEach part is hidden when it has nothing to show. The link needs both link text and an href.",
+          "name": "SectionHeader",
+          "slots": [
+            {
+              "description": "The heading text.",
+              "name": ""
+            },
+            {
+              "description": "Intro text under the heading.",
+              "name": "text"
+            },
+            {
+              "description": "The link text, for example \"View all\".",
+              "name": "link"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "level",
+              "type": {
+                "text": "\"1\"|\"2\"|\"3\"|\"4\"|\"5\"|\"6\""
+              },
+              "description": "Heading level, to fit the page outline. Defaults to 2."
+            },
+            {
+              "name": "link-href",
+              "type": {
+                "text": "string"
+              },
+              "description": "URL of the link, for example a \"View all\" page."
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-section-header",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SectionHeader",
+          "declaration": {
+            "name": "SectionHeader",
+            "module": "src/02-molecules/section-header/SectionHeader.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-section-header",
+          "declaration": {
+            "name": "SectionHeader",
+            "module": "src/02-molecules/section-header/SectionHeader.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/02-molecules/social-links/SocialLinks.js",
       "declarations": [
         {
@@ -3727,95 +3850,6 @@
           "declaration": {
             "name": "Text",
             "module": "src/02-molecules/text/Text.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/02-molecules/tile-item/TileItem.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "A colored tile with an icon or heading, text and optional image. With an href, the whole tile is a link.",
-          "name": "TileItem",
-          "slots": [
-            {
-              "description": "A decorative icon, such as a ycl-icon.",
-              "name": "icon"
-            },
-            {
-              "description": "The heading.",
-              "name": "heading"
-            },
-            {
-              "description": "The text.",
-              "name": ""
-            },
-            {
-              "description": "A background image.",
-              "name": "image"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "href",
-              "type": {
-                "text": "string"
-              },
-              "description": "URL the tile links to."
-            },
-            {
-              "type": {
-                "text": "\"primary\"|\"secondary\"|\"tertiary\"|\"accent-1\"|\"accent-2\""
-              },
-              "description": "Color option, from the page palette. Defaults to primary.",
-              "name": "theme"
-            },
-            {
-              "type": {
-                "text": "\"left\"|\"center\"|\"right\""
-              },
-              "description": "Text alignment. Defaults to left.",
-              "name": "alignment"
-            },
-            {
-              "type": {
-                "text": "\"top\"|\"bottom\""
-              },
-              "description": "Where the content sits. Defaults to top.",
-              "name": "vertical-alignment"
-            },
-            {
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Animates the tile on hover.",
-              "name": "animated"
-            }
-          ],
-          "superclass": {
-            "name": "HTMLElement"
-          },
-          "tagName": "ycl-tile-item",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "TileItem",
-          "declaration": {
-            "name": "TileItem",
-            "module": "src/02-molecules/tile-item/TileItem.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "ycl-tile-item",
-          "declaration": {
-            "name": "TileItem",
-            "module": "src/02-molecules/tile-item/TileItem.js"
           }
         }
       ]
@@ -4379,11 +4413,168 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/03-organisms/facts-and-figures/FactsAndFigures.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A group of statistics with an optional heading, intro, link and background image.\nChildren without a slot are ycl-facts-and-figures-item stats, each listed in its own list item.",
+          "name": "FactsAndFigures",
+          "slots": [
+            {
+              "description": "The group heading.",
+              "name": "heading"
+            },
+            {
+              "description": "Intro text.",
+              "name": "intro"
+            },
+            {
+              "description": "A link, such as a ycl-text-link.",
+              "name": "link"
+            },
+            {
+              "description": "A background image, tinted with the group's background color.",
+              "name": "image"
+            },
+            {
+              "description": "ycl-facts-and-figures-item stats.",
+              "name": ""
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "\"primary\"|\"secondary\"|\"tertiary\"|\"accent-1\"|\"accent-2\""
+              },
+              "description": "Color option, from the page palette. Defaults to primary. Stats inside take the group's colors.",
+              "name": "theme"
+            },
+            {
+              "type": {
+                "text": "\"center\"|\"left\""
+              },
+              "description": "Text alignment, copied onto every stat.",
+              "name": "alignment"
+            },
+            {
+              "type": {
+                "text": "\"basic\"|\"plain\""
+              },
+              "description": "Copied onto every stat; basic draws a rule above each statistic.",
+              "name": "presentation"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-facts-and-figures",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "FactsAndFigures",
+          "declaration": {
+            "name": "FactsAndFigures",
+            "module": "src/03-organisms/facts-and-figures/FactsAndFigures.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-facts-and-figures",
+          "declaration": {
+            "name": "FactsAndFigures",
+            "module": "src/03-organisms/facts-and-figures/FactsAndFigures.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/03-organisms/facts-and-figures/FactsAndFiguresItem.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A statistic with supporting text and an optional icon. Place several in a ycl-facts-and-figures group.",
+          "name": "FactsAndFiguresItem",
+          "slots": [
+            {
+              "description": "A decorative icon, such as a ycl-icon.",
+              "name": "icon"
+            },
+            {
+              "description": "The statistic.",
+              "name": "stat"
+            },
+            {
+              "description": "Supporting text.",
+              "name": ""
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "\"default\"|\"primary\"|\"secondary\"|\"tertiary\"|\"accent-1\"|\"accent-2\""
+              },
+              "description": "Color option, from the page palette. Defaults to primary. Ignored inside a ycl-facts-and-figures group, which colors its stats.",
+              "name": "theme"
+            },
+            {
+              "type": {
+                "text": "\"center\"|\"left\""
+              },
+              "description": "Text alignment. Defaults to center.",
+              "name": "alignment"
+            },
+            {
+              "type": {
+                "text": "\"basic\"|\"plain\""
+              },
+              "description": "basic draws a rule above the statistic. Defaults to basic.",
+              "name": "presentation"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Adds horizontal padding to a stat with no background (theme default, or inside a group).",
+              "name": "padded"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-facts-and-figures-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "FactsAndFiguresItem",
+          "declaration": {
+            "name": "FactsAndFiguresItem",
+            "module": "src/03-organisms/facts-and-figures/FactsAndFiguresItem.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-facts-and-figures-item",
+          "declaration": {
+            "name": "FactsAndFiguresItem",
+            "module": "src/03-organisms/facts-and-figures/FactsAndFiguresItem.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/03-organisms/image-gallery/ImageGallery.js",
       "declarations": [
         {
           "kind": "class",
-          "description": "A grid of images: 2 across on small screens, 3 from the medium breakpoint, 4 from the large.\nAdd `interactive` to open each image in a full-screen viewer with previous and next buttons that\nwrap around, a numbered pager and the image's caption.\nEvery child is one item: use a ycl-image (or a plain `<img>`), or a ycl-image-block when the item\nhas a caption; captions show in the viewer only. Each image needs alt text.",
+          "description": "A grid of images: 2 across on small screens, 3 from the medium breakpoint, 4 from the large.\nAdd `interactive` to open each image in a full-screen viewer with previous and next buttons that\nwrap around, a numbered pager and the image's caption.\nEvery child is one item: use a ycl-image (or a plain `img` element), or a ycl-image-block when the item\nhas a caption; captions show in the viewer only. Each image needs alt text.",
           "name": "ImageGallery",
           "slots": [
             {
@@ -4448,6 +4639,70 @@
           "declaration": {
             "name": "ImageGallery",
             "module": "src/03-organisms/image-gallery/ImageGallery.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/03-organisms/site-footer/SiteFooter.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The Yale site footer. The Yale wordmark, the accessibility and privacy links and the copyright line are always shown;\neverything else is optional. It renders its own `footer` landmark, so use it as the page footer rather than inside\nanother `footer` element, in a block-level, full-width context (its layout follows its own width).",
+          "name": "SiteFooter",
+          "slots": [
+            {
+              "description": "Free content beside the wordmark, such as an address or a short paragraph.",
+              "name": ""
+            },
+            {
+              "description": "Footer links, usually a ycl-link-group.",
+              "name": "links"
+            },
+            {
+              "description": "Social media links, usually a ycl-social-links.",
+              "name": "social"
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessibility link target. Defaults to Yale's accessibility page; empty uses the default.",
+              "name": "accessibility-href"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "Privacy link target. Defaults to Yale's privacy statement; empty uses the default.",
+              "name": "privacy-href"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-site-footer",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SiteFooter",
+          "declaration": {
+            "name": "SiteFooter",
+            "module": "src/03-organisms/site-footer/SiteFooter.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-site-footer",
+          "declaration": {
+            "name": "SiteFooter",
+            "module": "src/03-organisms/site-footer/SiteFooter.js"
           }
         }
       ]
@@ -4660,6 +4915,165 @@
           "declaration": {
             "name": "TextWithImage",
             "module": "src/03-organisms/text-with-image/TextWithImage.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/03-organisms/tiles/TileItem.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A colored tile with an icon or heading, text and optional image. With an href, the whole tile is a link.\nPlace tiles in a ycl-tiles group, which lays them out and sets alignment, vertical-alignment and presentation on every tile.",
+          "name": "TileItem",
+          "slots": [
+            {
+              "description": "A decorative icon, such as a ycl-icon.",
+              "name": "icon"
+            },
+            {
+              "description": "The heading.",
+              "name": "heading"
+            },
+            {
+              "description": "The text.",
+              "name": ""
+            },
+            {
+              "description": "A background image.",
+              "name": "image"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "description": "URL the tile links to."
+            },
+            {
+              "type": {
+                "text": "\"primary\"|\"secondary\"|\"tertiary\"|\"accent-1\"|\"accent-2\""
+              },
+              "description": "Color option, from the page palette. Defaults to primary.",
+              "name": "theme"
+            },
+            {
+              "type": {
+                "text": "\"left\"|\"center\"|\"right\""
+              },
+              "description": "Text alignment. Defaults to left.",
+              "name": "alignment"
+            },
+            {
+              "type": {
+                "text": "\"top\"|\"bottom\""
+              },
+              "description": "Where the content sits. Defaults to bottom.",
+              "name": "vertical-alignment"
+            },
+            {
+              "type": {
+                "text": "\"heading\"|\"icon\"|\"text-only\""
+              },
+              "description": "Shows only the heading, only the icon, or neither. Without it, each shows when its slot has content.",
+              "name": "presentation"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Animates the tile on hover.",
+              "name": "animated"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-tile-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TileItem",
+          "declaration": {
+            "name": "TileItem",
+            "module": "src/03-organisms/tiles/TileItem.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-tile-item",
+          "declaration": {
+            "name": "TileItem",
+            "module": "src/03-organisms/tiles/TileItem.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/03-organisms/tiles/Tiles.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A responsive grid of ycl-tile-item tiles, each listed in its own list item.",
+          "name": "Tiles",
+          "slots": [
+            {
+              "description": "ycl-tile-item tiles.",
+              "name": ""
+            }
+          ],
+          "attributes": [
+            {
+              "type": {
+                "text": "\"left\"|\"center\"|\"right\""
+              },
+              "description": "Text alignment, copied onto every tile.",
+              "name": "alignment"
+            },
+            {
+              "type": {
+                "text": "\"top\"|\"bottom\""
+              },
+              "description": "Where the content sits, copied onto every tile.",
+              "name": "vertical-alignment"
+            },
+            {
+              "type": {
+                "text": "\"heading\"|\"icon\"|\"text-only\""
+              },
+              "description": "Shows only the heading, only the icon, or neither, on every tile.",
+              "name": "presentation"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "ycl-tiles",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "Tiles",
+          "declaration": {
+            "name": "Tiles",
+            "module": "src/03-organisms/tiles/Tiles.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ycl-tiles",
+          "declaration": {
+            "name": "Tiles",
+            "module": "src/03-organisms/tiles/Tiles.js"
           }
         }
       ]

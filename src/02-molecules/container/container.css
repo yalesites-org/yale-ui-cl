@@ -6,7 +6,9 @@
   --gutter-container: var(--size-spacing-site-gutter);
 
   display: block;
-  max-width: calc(var(--width-container) + 2 * var(--gutter-container));
+  /* 100% caps it at a grid area too, where auto margins would otherwise size it to its longest
+     word (a long web address) and overflow. */
+  max-width: min(100%, calc(var(--width-container) + 2 * var(--gutter-container)));
   margin-inline: auto;
   padding-inline: var(--gutter-container);
 }
@@ -24,7 +26,7 @@
 }
 
 :host(ycl-container[width="full"]) {
-  max-width: none;
+  max-width: 100%;
 }
 
 :host(ycl-container[gutter="none"]) {

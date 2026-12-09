@@ -1,30 +1,8 @@
 import { describe, expect, it } from "vitest";
 import * as previewModule from "../.storybook/preview.js";
-
-// Every component stories file (atoms and up), imported for real so their component modules
-// register their elements. The 00-tokens tier holds pages like the Theme Builder, which show
-// several components at once rather than documenting one, and 05-page-examples holds full sample
-// pages for the same reason.
-const modules = import.meta.glob(["./0[1-9]-*/**/*.stories.js", "!./05-page-examples/**"], { eager: true });
-
-// The exported stories, plus the meta's own render as its own entry when every story overrides it
-// (otherwise a story already exercises it).
-const storiesOf = (module) => {
-	const stories = Object.entries(module).filter(([name, value]) => name !== "default" && value && typeof value === "object");
-	if (module.default.render && stories.every(([, story]) => story.render)) stories.push(["(meta render)", {}]);
-	return stories;
-};
+import { mapArgs, renderStory, storiesOf, storyModules as modules } from "../test/stories.js";
 
 const controlType = (argType) => (typeof argType?.control === "object" ? argType.control?.type : argType?.control);
-
-// Storybook maps an option through argTypes mapping before render sees it.
-const mapArgs = (args, argTypes) =>
-	Object.fromEntries(
-		Object.entries(args).map(([key, value]) => {
-			const mapping = argTypes[key]?.mapping;
-			return [key, mapping && value in mapping ? mapping[value] : value];
-		}),
-	);
 
 // A user can clear any text control or untick any boolean; selects and numbers keep their value.
 const clearControls = (args, argTypes) =>
@@ -34,14 +12,6 @@ const clearControls = (args, argTypes) =>
 			return [key, type === "text" ? "" : type === "boolean" ? false : value];
 		}),
 	);
-
-const renderStory = (meta, story, args, argTypes) => {
-	const render = story.render ?? meta.render;
-	if (!render) return "";
-	const mapped = mapArgs(args, argTypes);
-	const result = render(mapped, { args: mapped, argTypes });
-	return result instanceof Node ? result.outerHTML : String(result);
-};
 
 const kebab = (name) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 
@@ -100,7 +70,8 @@ describe("stories", () => {
 		expect(Object.keys(modules).length).toBeGreaterThan(0);
 	});
 
-	describe.each(Object.entries(modules))("%s", (_path, module) => {
+	// Named from src/, as "./01-atoms/…", whatever folder the glob lives in.
+	describe.each(Object.entries(modules).map(([path, module]) => [path.replace("../src/", "./"), module]))("%s", (_path, module) => {
 		const meta = module.default;
 
 		it("names a registered custom element as its component", () => {
