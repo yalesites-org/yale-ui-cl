@@ -182,7 +182,8 @@ default option, so the attribute is only needed for the others:
 | `ycl-action-banner`                | **`primary`**, `secondary`, `tertiary`, `accent-1`, `accent-2`         |
 | `ycl-callout`                      | **`primary`**, `secondary`, `tertiary`, `accent-1`, `accent-2`         |
 | `ycl-content-spotlight-portrait`   | **`default`** (no background), `primary`, `secondary`, `tertiary`, `accent-1`, `accent-2` |
-| `ycl-facts-and-figures`            | `default` (no background), **`primary`**, `secondary`, `tertiary`, `accent-1`, `accent-2` |
+| `ycl-facts-and-figures`            | **`primary`**, `secondary`, `tertiary`, `accent-1`, `accent-2`         |
+| `ycl-facts-and-figures-item`       | `default` (no background), **`primary`**, `secondary`, `tertiary`, `accent-1`, `accent-2` |
 | `ycl-image-banner`                 | **`primary`**, `secondary`, `tertiary`, `accent-1`, `accent-2`         |
 | `ycl-inline-message`               | `primary`, `secondary`, `tertiary`, **`accent-1`**, `accent-2`         |
 | `ycl-link-grid`                    | **`primary`**, `secondary`, `tertiary`, `accent-1`, `accent-2`         |
@@ -217,8 +218,10 @@ colors only that part, for example "`primary`: Yale blue left bar on light gray 
 | `ycl-tabs`            | the top border on the selected tab                  |                       |
 | `ycl-wrapped-callout` | the callout border                                  | no border color       |
 
-Two components differ in one option: `ycl-facts-and-figures`' `default` has no background and takes
+Two components differ in one option: `ycl-facts-and-figures-item`'s `default` has no background and takes
 the text color around it, and `ycl-inline-message`'s `accent-1` has Yale blue text.
+
+Inside a `ycl-facts-and-figures` group the stats take the group's colors, whatever their own `theme`.
 
 `ycl-text-copy-button`, `ycl-custom-card` and `ycl-content-card` have no options but use the
 palette too (`secondary` for link hover, `primary`/`secondary` for card accents).
@@ -256,6 +259,7 @@ These components moved tiers:
 - Audio Player: to Molecules
 - Action Banner, Image Banner, Content Spotlight Portrait, Content Spotlight Landscape (`text-with-image`) and Tabs: to Organisms
 - Link Skip and Read Time: to Atoms
+- Tile Item and Facts and Figures: to Organisms, as `ycl-tiles` and the `ycl-facts-and-figures` group with their items
 
 Package import paths such as `yale-ui-cl/tabs` are unchanged, because build entries are named after the element tag. Source paths under `src/` did change, so anything importing from `src/` directly must update the path.
 
@@ -307,6 +311,16 @@ CTAs now match the YaleSites CTA: a CTA with no `variant` is filled (it used to 
 ### Renamed attribute
 
 The `variation` attribute on `ycl-quick-links`, `ycl-page-title` and `ycl-text` is now `variant`, matching `ycl-pull-quote` and `ycl-quote-callout`. For example, `<ycl-page-title variation="event">` becomes `<ycl-page-title variant="event">`.
+
+### Facts and Figures is now a group
+
+`<ycl-facts-and-figures>` (entry `yale-ui-cl/facts-and-figures`) is now the group: a heading, intro, link and image slot plus a list of stats. A single stat is now `<ycl-facts-and-figures-item>` (entry `yale-ui-cl/facts-and-figures-item`). Old single-stat markup using `<ycl-facts-and-figures>` still loads but renders as an empty group, so rename it. For example, `<ycl-facts-and-figures><span slot="stat">14</span>Residential colleges</ycl-facts-and-figures>` becomes `<ycl-facts-and-figures-item><span slot="stat">14</span>Residential colleges</ycl-facts-and-figures-item>`. When it is one of several stats, wrap the items in a `<ycl-facts-and-figures>` group.
+
+The group takes one `theme` for all its stats; stats inside it have no background of their own. A stat with a background now always has horizontal padding, so `padded` only matters for a stat with no background (`theme="default"`, or inside a group).
+
+### Tiles go in a group, content sits at the bottom
+
+Lay tiles out with `<ycl-tiles>`, which lists each `<ycl-tile-item>` and copies `alignment`, `vertical-alignment` and `presentation` onto every tile. A tile's content now sits at the bottom by default, as in YaleSites; add `vertical-alignment="top"` (on the tile or the group) to keep the old look.
 
 ## Migration: Reference Card is now Content Card
 

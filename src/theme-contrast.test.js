@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import "./styles/base.css";
 import "./main.js";
-import { composedElements, mount, settle } from "../test/helpers.js";
+import { composedElements, mount, settle, storyFor as findStory } from "../test/helpers.js";
+import { COLOR_OPTIONS } from "./00-tokens/theme/color-options.js";
 
 // WCAG 2.1 AA text and link-state contrast for every themed component in each of its color
 // options, with the default palette and the document stylesheet loaded, as a page would have it.
@@ -12,6 +13,7 @@ const THEMED = [
 	"ycl-content-spotlight-portrait",
 	"ycl-custom-card",
 	"ycl-facts-and-figures",
+	"ycl-facts-and-figures-item",
 	"ycl-image-banner",
 	"ycl-inline-message",
 	"ycl-link-grid",
@@ -28,7 +30,19 @@ const THEMED = [
 ];
 
 const stories = Object.values(import.meta.glob("./0*/**/*.stories.js", { eager: true }));
-const storyFor = (tag) => stories.find((module) => module.default.component === tag);
+// A stat used on its own, outside a ycl-facts-and-figures group, keeps its own color options but
+// has no story (the group's story documents it), so it is measured from this stand-in.
+const standaloneStat = {
+	default: {
+		argTypes: { theme: { options: ["default", ...COLOR_OPTIONS] } },
+		args: {},
+		render: ({ theme }) => `<ycl-facts-and-figures-item theme="${theme}">
+			<span slot="stat">6:1</span>
+			Student to faculty ratio
+		</ycl-facts-and-figures-item>`,
+	},
+};
+const storyFor = (tag) => (tag === "ycl-facts-and-figures-item" ? standaloneStat : findStory(stories, tag));
 
 const roots = Element.prototype.attachShadow.roots;
 

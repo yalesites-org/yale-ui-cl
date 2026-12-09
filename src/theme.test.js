@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import "./main.js";
-import { composedElements, mount, rgb, settle, shadowOf } from "../test/helpers.js";
+import { composedElements, mount, rgb, settle, shadowOf, storyFor as findStory } from "../test/helpers.js";
 
 // The single color theme: pages set these five inherited custom properties (or leave them unset
 // for the Old Blues defaults) and components pick one with their theme attribute.
@@ -15,7 +15,7 @@ const OPTIONS = {
 	"ycl-image-banner": ["primary", "accent-1", "accent-2", "tertiary", "secondary"],
 	"ycl-callout": ["primary", "accent-1", "accent-2", "tertiary", "secondary"],
 	"ycl-content-spotlight-portrait": ["default", "primary", "accent-1", "accent-2", "tertiary", "secondary"],
-	"ycl-facts-and-figures": ["primary", "secondary", "tertiary", "accent-1", "accent-2", "default"],
+	"ycl-facts-and-figures": ["primary", "accent-1", "accent-2", "secondary", "tertiary"],
 	"ycl-inline-message": ["accent-1", "primary", "secondary", "tertiary", "accent-2"],
 	"ycl-link-grid": ["primary", "tertiary", "accent-2", "accent-1", "secondary"],
 	"ycl-pull-quote": ["primary", "tertiary", "accent-2"],
@@ -29,7 +29,7 @@ const OPTIONS = {
 };
 
 const stories = Object.values(import.meta.glob("./0*/**/*.stories.js", { eager: true }));
-const storyFor = (tag) => stories.find((module) => module.default.component === tag);
+const storyFor = (tag) => findStory(stories, tag);
 
 const css = import.meta.glob("./**/*.css", { query: "?raw", import: "default", eager: true });
 
