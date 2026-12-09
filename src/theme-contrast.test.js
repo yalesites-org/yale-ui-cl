@@ -9,6 +9,7 @@ import { COLOR_OPTIONS } from "./00-tokens/theme/color-options.js";
 const THEMED = [
 	"ycl-accordion",
 	"ycl-action-banner",
+	"ycl-banner-content",
 	"ycl-callout",
 	"ycl-content-spotlight-portrait",
 	"ycl-custom-card",
