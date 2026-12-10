@@ -48,6 +48,8 @@ export class TextLink extends HTMLElement {
 		if (this.chevron) {
 			Util.removeLinkIcon(icon, this.link);
 			this.link.insertAdjacentHTML("beforeend", iconSvg("angle-right", "fa-icon link__chevron"));
+			// The same nowrap wrapper as the link-type icons, so the chevron never sits on a line alone.
+			this.link.append(Util.linkIconWrapper(this.link.lastElementChild));
 		} else {
 			Util.updateLinkIcon(icon, this.link, currentURL);
 		}

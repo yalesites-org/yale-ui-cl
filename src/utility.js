@@ -139,7 +139,7 @@ export function createIconSvg(icon, label) {
 // atomic inline like an <svg>, so the icon sits in a nowrap span behind a word joiner (U+2060),
 // which forbids a break between the link's last word and the span. The joiner is hidden from
 // assistive tech so the link's accessible name is unchanged.
-function linkIconWrapper(svg) {
+export function linkIconWrapper(svg) {
 	const wrapper = document.createElement("span");
 	wrapper.classList.add("link-icon");
 	wrapper.style.whiteSpace = "nowrap";
