@@ -39,7 +39,7 @@ const standaloneStat = {
 		args: {},
 		render: ({ theme }) => `<ycl-facts-and-figures-item theme="${theme}">
 			<span slot="stat">6:1</span>
-			Student to faculty ratio
+			<p>Student to faculty ratio</p>
 		</ycl-facts-and-figures-item>`,
 	},
 };
