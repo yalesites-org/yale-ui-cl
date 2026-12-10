@@ -66,3 +66,4 @@ export { FactsAndFigures } from "./03-organisms/facts-and-figures/FactsAndFigure
 export { FactsAndFiguresItem } from "./03-organisms/facts-and-figures/FactsAndFiguresItem.js";
 export { SectionHeader } from "./02-molecules/section-header/SectionHeader.js";
 export { SiteFooter } from "./03-organisms/site-footer/SiteFooter.js";
+export { SiteHeader } from "./03-organisms/site-header/SiteHeader.js";

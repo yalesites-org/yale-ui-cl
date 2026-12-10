@@ -19,6 +19,7 @@ import "../02-molecules/wrapped-image/WrappedImage.js";
 import "../03-organisms/banner/action/ActionBanner.js";
 import "../03-organisms/content-spotlight-portrait/ContentSpotlightPortrait.js";
 import "../03-organisms/site-footer/SiteFooter.js";
+import "../03-organisms/site-header/SiteHeader.js";
 import "../03-organisms/text-with-image/TextWithImage.js";
 import { atLeast, gutter, mount, pageSection, rem, shadowOf } from "../../test/helpers.js";
 
@@ -81,6 +82,7 @@ const gutterUses = [
 		["ycl-text-with-image", ".text-with-image"],
 		["ycl-content-spotlight-portrait", ".content-spotlight-portrait"],
 		["ycl-site-footer", ".site-footer__inner"],
+		["ycl-site-header", ".site-header__bar"],
 	].map(([tag, selector]) => [tag, selector, sides, (g) => [`${g}px`, `${g}px`]]),
 	// The action banner pads its text with the gutter only from 992px; below that it keeps 2rem.
 	["ycl-action-banner", ".cta-banner__wrap", sides, (g) => (atLeast(992) ? [`${g}px`, `${g}px`] : [rem(2), rem(2)])],

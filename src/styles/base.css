@@ -68,3 +68,4 @@
 @import "../03-organisms/facts-and-figures/facts-and-figures.css" layer(components.facts-and-figures);
 @import "../03-organisms/facts-and-figures/facts-and-figures-item.css" layer(components.facts-and-figures-item);
 @import "../03-organisms/site-footer/site-footer.css" layer(components.site-footer);
+@import "../03-organisms/site-header/site-header.css" layer(components.site-header);
