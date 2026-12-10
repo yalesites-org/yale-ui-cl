@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import "./Table.js";
-import { mount, shadowOf } from "../../../test/helpers.js";
+import "../text-link/Link.js";
+import "../../styles/base.css";
+import { mount, settle, shadowOf } from "../../../test/helpers.js";
 
 const wrapper = (element) => shadowOf(element).querySelector(".table-wrapper");
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -87,5 +89,37 @@ describe("ycl-table", () => {
 		const style = getComputedStyle(element.querySelector("td"));
 		expect(style.fontFamily).toContain("Mallory Compact");
 		expect(style.lineHeight).not.toBe("normal");
+	});
+
+	// The text link's descender halo falls back to the page background, which shows as a pale
+	// outline on gray striped rows and gray header cells unless each cell sets the halo color.
+	it("draws a text link's descender halo in the color of the cell it sits in", async () => {
+		document.documentElement.style.setProperty("--color-background", "rgb(1, 2, 3)");
+		try {
+			const element = mount(`
+				<ycl-table>
+					<table>
+						<thead><tr><th><ycl-text-link href="https://example.com/c">Typography</ycl-text-link></th><th>Link</th></tr></thead>
+						<tbody>
+							<tr><th scope="row"><ycl-text-link href="https://example.com/h">Typography</ycl-text-link></th><td><ycl-text-link href="https://example.com/a">Typography</ycl-text-link></td></tr>
+							<tr><td>Name</td><td><ycl-text-link href="https://example.com/b">Typography</ycl-text-link></td></tr>
+						</tbody>
+					</table>
+				</ycl-table>`);
+			await settle();
+			const links = element.querySelectorAll("ycl-text-link");
+			expect(links).toHaveLength(4);
+			links.forEach((link) => {
+				const cell = link.closest("td, th");
+				// The header row paints its fill on the tr; body cells paint their own.
+				const painted = cell.closest("thead") ? cell.parentElement : cell;
+				const background = getComputedStyle(painted).backgroundColor;
+				const label = link.getAttribute("href");
+				expect(background, label).not.toBe("rgba(0, 0, 0, 0)");
+				expect(getComputedStyle(shadowOf(link).querySelector("a")).textShadow, label).toContain(background);
+			});
+		} finally {
+			document.documentElement.style.removeProperty("--color-background");
+		}
 	});
 });
