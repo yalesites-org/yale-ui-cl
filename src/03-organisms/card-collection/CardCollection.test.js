@@ -84,6 +84,16 @@ describe("ycl-card-collection", () => {
 		expect(header(element).hidden).toBe(false);
 	});
 
+	it("counts an image inside a wrapper as header content", async () => {
+		const element = mount(`<ycl-card-collection>
+			<span slot="heading"><img alt="News"></span>
+			${contentCards}
+		</ycl-card-collection>`);
+		await settle();
+		expect(header(element).hidden).toBe(false);
+		expect(shadowOf(header(element)).querySelector("ycl-heading").hidden).toBe(false);
+	});
+
 	it("keeps the header hidden when the link has text but no href", async () => {
 		const element = mount(`<ycl-card-collection><span slot="link">View all</span>${contentCards}</ycl-card-collection>`);
 		await settle();

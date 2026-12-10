@@ -17,19 +17,21 @@ export function setHostRole(host, role) {
 // Whether a slot has real content. Flattened, so a slot forwarded from a wrapping component counts
 // only for what it carries, and whitespace-only text (template formatting) doesn't count. A slot's
 // own fallback children don't count either: flattening an unassigned slot would return them.
+const someAssigned = (slot, counts) => slot.assignedNodes().length > 0
+	&& slot.assignedNodes({ flatten: true }).some(counts);
+const isElement = (node) => node.nodeType === Node.ELEMENT_NODE;
+const hasText = (node) => node.textContent.trim() !== "";
+
 export function slotHasContent(slot) {
-	if (slot.assignedNodes().length === 0) return false;
-	return slot.assignedNodes({ flatten: true }).some(
-		(node) => node.nodeType === Node.ELEMENT_NODE || node.textContent.trim() !== ""
-	);
+	return someAssigned(slot, (node) => isElement(node) || hasText(node));
 }
 
 // Stricter than slotHasContent: empty wrapper elements (an empty <span slot="heading"> from a template
-// whose value rendered blank) don't count either. An element counts when it has text or is media.
+// whose value rendered blank) don't count either. A node counts when it has text or is or holds media.
+const media = "img, svg, picture";
 export function slotHasVisibleContent(slot) {
-	return slot.assignedNodes({ flatten: true }).some((node) => (node.nodeType === Node.ELEMENT_NODE
-		? node.textContent.trim() || node.matches("img, svg, picture")
-		: node.textContent.trim()));
+	return someAssigned(slot, (node) => hasText(node)
+		|| (isElement(node) && (node.matches(media) || node.querySelector(media) !== null)));
 }
 
 // Runs onChange(filled) now and whenever the slot gains or loses content, so empty optional parts

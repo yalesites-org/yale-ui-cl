@@ -3,6 +3,8 @@ import componentStyles from "./card-collection.css?inline";
 import "../../02-molecules/section-header/SectionHeader.js";
 import { slotHasVisibleContent as hasContent } from "../../utility.js";
 
+const headerSlotNames = new Set(["heading", "text", "link"]);
+
 // The header slots are forwarded into ycl-section-header, which hides each empty part itself.
 const cardCollectionTemplate = document.createElement("template");
 cardCollectionTemplate.innerHTML = `
@@ -53,12 +55,23 @@ export class CardCollection extends HTMLElement {
 		for (const slot of this.#headerSlots) slot.addEventListener("slotchange", () => this.#renderHeader());
 		this.#cardSlot.addEventListener("slotchange", () => this.#syncCardLayouts());
 		// slotchange does not fire when text changes inside an already-slotted element.
-		this.#observer = new MutationObserver(() => this.#refreshHeader());
+		// Changes inside the cards are ignored.
+		this.#observer = new MutationObserver((records) => {
+			if (records.some((record) => this.#inHeaderSlot(record.target))) this.#refreshHeader();
+		});
+	}
+
+	// Whether a node is, or is inside, a child of this collection that fills a header slot.
+	#inHeaderSlot(node) {
+		let child = node;
+		while (child && child.parentNode !== this) child = child.parentNode;
+		return headerSlotNames.has(child?.slot);
 	}
 
 	connectedCallback() {
 		this.#observer.observe(this, { childList: true, subtree: true, characterData: true });
-		this.#refreshHeader();
+		// The section header renders itself when it connects, so only the collection's part is needed.
+		this.#renderHeader();
 	}
 
 	disconnectedCallback() {
