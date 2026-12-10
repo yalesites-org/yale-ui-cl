@@ -42,8 +42,11 @@ table {
       min-width: 8rem;
     }
 
+    /* Each fill also sets --color-text-shadow, so a Text Link's descender halo matches the cell
+       behind it instead of the page background. */
     tbody th {
       background-color: var(--header-row-bg);
+      --color-text-shadow: var(--header-row-bg);
       color: var(--color-gray-700);
       font-weight: var(--font-weights-mallory-medium);
       border-right: var(--size-thickness-2) solid var(--header-cell-border);
@@ -52,6 +55,7 @@ table {
 
     thead tr {
       background-color: var(--header-row-bg);
+      --color-text-shadow: var(--header-row-bg);
       color: var(--color-gray-700);
       font-weight: var(--font-weights-mallory-medium);
       border-bottom: var(--size-thickness-2) solid var(--header-cell-border);
@@ -67,11 +71,13 @@ table {
 
     tr:nth-child(odd) td {
       background-color: var(--color-gray-100);
+      --color-text-shadow: var(--color-gray-100);
       color: var(--color-gray-700);
     }
 
     tr:nth-child(even) td {
       background-color: var(--color-basic-white);
+      --color-text-shadow: var(--color-basic-white);
       color: var(--color-basic-black);
     }
 
