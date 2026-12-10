@@ -11,6 +11,25 @@ describe("ycl-text-link", () => {
 		expect(link(element).target).toBe("_self");
 	});
 
+	it("drops the inner link's href and target when they are removed", () => {
+		const element = mount(`<ycl-text-link href="/about" target="_blank">About</ycl-text-link>`);
+		element.removeAttribute("href");
+		element.removeAttribute("target");
+		expect(link(element).hasAttribute("href")).toBe(false);
+		expect(link(element).hasAttribute("target")).toBe(false);
+		expect(link(element).querySelector(".fa-icon")).toBeNull();
+	});
+
+	it("removes href and target when the properties are set to null", () => {
+		const element = mount(`<ycl-text-link href="/about" target="_blank">About</ycl-text-link>`);
+		element.href = null;
+		element.target = null;
+		expect(element.hasAttribute("href")).toBe(false);
+		expect(element.hasAttribute("target")).toBe(false);
+		expect(link(element).hasAttribute("href")).toBe(false);
+		expect(link(element).hasAttribute("target")).toBe(false);
+	});
+
 	it("labels external links and keeps a single icon as href changes", () => {
 		const element = mount(`<ycl-text-link href="https://example.com/">Out</ycl-text-link>`);
 		expect(link(element).querySelector(".fa-icon").ariaLabel).toBe("(link is external)");
