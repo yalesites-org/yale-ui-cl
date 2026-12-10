@@ -10,13 +10,14 @@
     "type": "git",
     "url": "git+https://github.com/yalesites-org/yale-ui-cl.git"
   },
-  "license": "UNLICENSED",
-  "author": "Nick Taylor",
+  "license": "MIT",
+  "author": "Yale University",
   "type": "module",
   "files": [
     "dist",
     "custom-elements.json",
-    "llms.txt"
+    "llms.txt",
+    "LICENSE"
   ],
   "main": "./dist/yale-ui-cl.js",
   "module": "./dist/yale-ui-cl.js",
@@ -60,7 +61,7 @@
     "@storybook/web-components-vite": "^10.6.5",
     "@vitest/browser-playwright": "^4.1.12",
     "@vitest/coverage-v8": "^4.1.12",
-    "@yalesites-org/tokens": "~1.39.0",
+    "@yalesites-org/tokens": "~1.40.3",
     "eslint": "^10.4.0",
     "globals": "^17.6.0",
     "lit": "^3.3.3",
@@ -78,7 +79,10 @@
     "vite-plugin-css-injected-by-js": "^4.0.1",
     "vitest": "^4.1.12"
   },
-  "private": true,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "engines": {
     "node": ">=24"
   }

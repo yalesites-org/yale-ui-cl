@@ -36,7 +36,7 @@ function pagerPages(current, total) {
  * @attr {number} current - The current page, from 1.
  * @attr {number} total-pages - The number of pages. With one page, nothing shows.
  * @attr {string} base-url - URL the page links are built from.
- * @attr {string} label - Accessible name of the navigation. Defaults to "Pagination".
+ * @attr {string} label - Accessible name of the navigation. Defaults to "Pagination", also when blank.
  * @fires {CustomEvent<{page: number}>} ycl-page-change - When a page link is clicked. Cancelable: preventDefault() stops the navigation so the page can update itself.
  */
 export class Pager extends HTMLElement {
@@ -61,7 +61,8 @@ export class Pager extends HTMLElement {
 
 	attributeChangedCallback(name, oldValue, newValue) {
 		if (oldValue === newValue) return;
-		if (name === "label") this.nav.setAttribute("aria-label", newValue || "Pagination");
+		// A blank or spaces-only label would leave the landmark unnamed, so it falls back too.
+		if (name === "label") this.nav.setAttribute("aria-label", newValue?.trim() || "Pagination");
 		else if (this.isConnected) this.#render();
 	}
 

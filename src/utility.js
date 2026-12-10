@@ -7,6 +7,31 @@ export function addVariant(classNames, componentObject, componentName) {
 	variants.forEach((c) => {componentObject.classList.add(componentName + "--" + c)});
 };
 
+// Gives a host its default role as a role attribute, where axe can see it (a role set only through
+// ElementInternals is invisible to the a11y checks). A role the author set is left alone. Call it
+// from connectedCallback or later: a constructor may not add attributes.
+export function setHostRole(host, role) {
+	if (!host.hasAttribute("role")) host.setAttribute("role", role);
+}
+
+// Whether a slot has real content. Flattened, so a slot forwarded from a wrapping component counts
+// only for what it carries, and whitespace-only text (template formatting) doesn't count. A slot's
+// own fallback children don't count either: flattening an unassigned slot would return them.
+export function slotHasContent(slot) {
+	if (slot.assignedNodes().length === 0) return false;
+	return slot.assignedNodes({ flatten: true }).some(
+		(node) => node.nodeType === Node.ELEMENT_NODE || node.textContent.trim() !== ""
+	);
+}
+
+// Runs onChange(filled) now and whenever the slot gains or loses content, so empty optional parts
+// can be hidden instead of leaving stray spacing.
+export function watchSlot(slot, onChange) {
+	const update = () => onChange(slotHasContent(slot));
+	slot.addEventListener("slotchange", update);
+	update();
+}
+
 // CTA options shared by ycl-cta-link and ycl-button. Each maps to a cta.css modifier:
 // variant="outline" -> cta--outline, outline-weight="4" -> cta--outline-weight-4,
 // animate="wipe" -> cta--animate-wipe, radius="pill" -> cta--radius-pill. Values cta.css doesn't
@@ -31,6 +56,37 @@ export function ctaVariants(host) {
 	]
 		.filter(Boolean)
 		.join(" ");
+}
+
+// A group option copied onto a group's items (ycl-tiles, ycl-facts-and-figures). A null value
+// removes it from the items. Unchanged items are skipped so they don't rerun attributeChangedCallback.
+export function forwardAttribute(targets, name, value) {
+	targets.forEach((target) => {
+		if (target.getAttribute(name) === value) return;
+		if (value === null) target.removeAttribute(name);
+		else target.setAttribute(name, value);
+	});
+}
+
+// Copies each of the named options the host has onto its items.
+export function forwardAttributes(host, names, targets) {
+	names.forEach((name) => {
+		if (host.hasAttribute(name)) forwardAttribute(targets, name, host.getAttribute(name));
+	});
+}
+
+// Lists each node in its own <li> in a manual-slotAssignment shadow root, so assistive tech gets
+// real list markup (a named slot can only project into one place).
+export function slotEachInListItem(list, nodes, className) {
+	const slots = nodes.map(() => document.createElement("slot"));
+	list.replaceChildren(...slots.map((slot) => {
+		const item = document.createElement("li");
+		item.className = className;
+		item.appendChild(slot);
+		return item;
+	}));
+	// Assign once the slots are in the shadow root, rather than relying on assignment surviving insertion.
+	slots.forEach((slot, i) => slot.assign(nodes[i]));
 }
 
 export function createErrorIcon() {
