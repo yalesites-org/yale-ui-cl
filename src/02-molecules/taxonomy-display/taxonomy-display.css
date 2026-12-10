@@ -16,6 +16,8 @@
 
 :host(ycl-taxonomy-display[theme]:not([theme="default"])) {
   background-color: var(--color-background);
+  /* The links' descender halo matches this background, not one a parent (a modal) set. */
+  --color-text-shadow: var(--color-background);
   color: var(--color-text);
 }
 

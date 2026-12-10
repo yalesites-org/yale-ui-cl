@@ -68,12 +68,19 @@ ycl-data-table [aria-sort] .data-table__sort-icon {
    visible so the pattern holds while filtering. */
 ycl-data-table tbody tr:nth-child(odd of :not([hidden])) td {
   background-color: var(--color-gray-100);
+  --color-text-shadow: var(--color-gray-100);
   color: var(--color-gray-700);
 }
 
 ycl-data-table tbody tr:nth-child(even of :not([hidden])) td {
   background-color: var(--color-basic-white);
+  --color-text-shadow: var(--color-basic-white);
   color: var(--color-basic-black);
+}
+
+/* Row headers keep the table atom's gray-200 fill, so their links' halo matches it. */
+ycl-data-table tbody th {
+  --color-text-shadow: var(--color-gray-200);
 }
 
 ycl-data-table tbody tr:nth-last-child(1 of :not([hidden])) :is(td, th) {
