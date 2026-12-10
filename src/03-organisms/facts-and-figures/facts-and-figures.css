@@ -98,6 +98,13 @@
 .facts-and-figures__item ::slotted(ycl-facts-and-figures-item) {
   --color-facts-and-figures-item-theme: transparent;
   --color-facts-and-figures-item-content: currentcolor;
+  /* A stat sets link colours for its own background; its links inherit the group's instead.
+     Keep this list in step with the one in facts-and-figures-item.css. */
+  --color-link-base: inherit;
+  --color-link-hover: inherit;
+  --color-link-visited-base: inherit;
+  --color-link-visited-hover: inherit;
+  --color-text-shadow: inherit;
 }
 
 .facts-and-figures__item ::slotted(ycl-facts-and-figures-item:not([padded])) {
