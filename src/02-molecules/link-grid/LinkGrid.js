@@ -1,5 +1,6 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./link-grid.css?inline";
+import { assignOrHide, slotEachInListItem } from "../../utility.js";
 
 const columns = ["one", "two", "three", "four"];
 
@@ -58,10 +59,7 @@ export class LinkGrid extends HTMLElement {
 		const bySlot = (name) => children.filter((child) => child.slot === name);
 		const inner = this.#shadow.querySelector(".link-grid__inner");
 
-		const heading = inner.querySelector(".link-grid__heading");
-		const headingNodes = bySlot("heading");
-		heading.hidden = headingNodes.length === 0;
-		heading.querySelector("slot").assign(...headingNodes);
+		assignOrHide(inner.querySelector(".link-grid__heading"), bySlot("heading"));
 
 		inner.querySelectorAll(".link-grid__column-wrapper").forEach((column) => column.remove());
 		columns.forEach((column) => {
@@ -73,16 +71,14 @@ export class LinkGrid extends HTMLElement {
 			wrapper.className = `link-grid__column-wrapper link-grid__column-wrapper--${column}`;
 			wrapper.innerHTML = `
 				${columnHeading.length ? `<div class="link-grid__column-heading"><slot></slot></div>` : ""}
-				<ul class="link-grid__links-column link-grid__links-column--${column}">
-					${links.map(() => `<li class="link-grid__list-item"><slot></slot></li>`).join("")}
-				</ul>
+				<ul class="link-grid__links-column link-grid__links-column--${column}"></ul>
 			`;
 			wrapper.classList.toggle("link-grid__column-wrapper--has-heading", columnHeading.length > 0);
 			inner.appendChild(wrapper);
 
 			const headingSlot = wrapper.querySelector(".link-grid__column-heading slot");
 			if (headingSlot) headingSlot.assign(...columnHeading);
-			wrapper.querySelectorAll(".link-grid__list-item slot").forEach((slot, i) => slot.assign(links[i]));
+			slotEachInListItem(wrapper.querySelector("ul"), links, "link-grid__list-item");
 		});
 	}
 }
