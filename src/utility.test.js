@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addVariant, setHostRole, slotHasContent, updateLinkIcon, watchSlot } from "./utility.js";
+import { addVariant, setHostRole, slotHasContent, slotHasVisibleContent, updateLinkIcon, watchSlot } from "./utility.js";
 import { mount, settle } from "../test/helpers.js";
 
 describe("setHostRole", () => {
@@ -70,6 +70,43 @@ describe("slotHasContent", () => {
 		const host = mount("<div></div>");
 		host.attachShadow({ mode: "open" }).innerHTML = "<slot>Copy</slot>";
 		expect(slotHasContent(host.shadowRoot.querySelector("slot"))).toBe(false);
+	});
+});
+
+describe("slotHasVisibleContent", () => {
+	const slotted = (html) => {
+		const host = mount(`<div>${html}</div>`);
+		host.attachShadow({ mode: "open" }).innerHTML = "<slot></slot>";
+		return host.shadowRoot.querySelector("slot");
+	};
+
+	it("is false with no assigned nodes or whitespace-only text", () => {
+		expect(slotHasVisibleContent(slotted(""))).toBe(false);
+		expect(slotHasVisibleContent(slotted("  \n\t "))).toBe(false);
+	});
+
+	it("is true for real text, bare or inside an element", () => {
+		expect(slotHasVisibleContent(slotted(" hello "))).toBe(true);
+		expect(slotHasVisibleContent(slotted("<span>hello</span>"))).toBe(true);
+	});
+
+	// Unlike slotHasContent: CMS templates often print a wrapper whose field is empty.
+	it("is false for an element with no text", () => {
+		expect(slotHasVisibleContent(slotted("<span></span>"))).toBe(false);
+		expect(slotHasVisibleContent(slotted("<span> </span>"))).toBe(false);
+	});
+
+	it("is true for media, which has no text", () => {
+		expect(slotHasVisibleContent(slotted('<img alt="">'))).toBe(true);
+		expect(slotHasVisibleContent(slotted("<svg></svg>"))).toBe(true);
+		expect(slotHasVisibleContent(slotted("<picture></picture>"))).toBe(true);
+		expect(slotHasVisibleContent(slotted('<span><img alt=""></span>'))).toBe(true);
+	});
+
+	it("ignores a slot's own fallback content", () => {
+		const host = mount("<div></div>");
+		host.attachShadow({ mode: "open" }).innerHTML = "<slot>Copy</slot>";
+		expect(slotHasVisibleContent(host.shadowRoot.querySelector("slot"))).toBe(false);
 	});
 });
 

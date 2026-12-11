@@ -18,9 +18,25 @@ export function setHostRole(host, role) {
 // only for what it carries, and whitespace-only text (template formatting) doesn't count. A slot's
 // own fallback children don't count either: flattening an unassigned slot would return them.
 export function slotHasContent(slot) {
-	if (slot.assignedNodes().length === 0) return false;
-	return slot.assignedNodes({ flatten: true }).some(
+	return assignedContent(slot).some(
 		(node) => node.nodeType === Node.ELEMENT_NODE || node.textContent.trim() !== ""
+	);
+}
+
+// The flattened nodes assigned to a slot, or none when nothing is assigned (flattening an
+// unassigned slot would return its fallback children).
+function assignedContent(slot) {
+	return slot.assignedNodes().length === 0 ? [] : slot.assignedNodes({ flatten: true });
+}
+
+const MEDIA = "img, svg, picture";
+
+// Stricter than slotHasContent, for parts that should hide when a CMS template prints an empty
+// wrapper: an element counts only when it has text or is or holds media (img, svg, picture).
+export function slotHasVisibleContent(slot) {
+	return assignedContent(slot).some((node) =>
+		node.textContent.trim() !== ""
+		|| (node.nodeType === Node.ELEMENT_NODE && (node.matches(MEDIA) || node.querySelector(MEDIA) !== null))
 	);
 }
 
