@@ -1,6 +1,6 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./wrapped-image.css?inline";
-import { watchSlot } from "../../utility.js";
+import { hideWhenEmpty } from "../../utility.js";
 
 // The image floats inside the same block formatting context as the text, so the slotted
 // paragraphs wrap around it just as they do in the Twig markup.
@@ -39,7 +39,7 @@ export class WrappedImage extends HTMLElement {
 		this.#shadow.appendChild(document.importNode(wrappedImageTemplate.content, true));
 
 		const captionSlot = this.#shadow.querySelector('slot[name="caption"]');
-		watchSlot(captionSlot, (filled) => { captionSlot.parentElement.hidden = !filled; });
+		hideWhenEmpty(captionSlot);
 	}
 
 	get alignment() { return this.getAttribute("alignment") ?? "left"; }

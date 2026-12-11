@@ -1,7 +1,7 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./inline-message.css?inline";
 import { iconSvg } from "../../01-atoms/icons/icons.js";
-import { watchSlot } from "../../utility.js";
+import { hideWhenEmpty } from "../../utility.js";
 
 // Each type's default icon, from the shared icon registry.
 const typeIcons = { general: "circle-info", marketing: "circle-exclamation" };
@@ -55,7 +55,7 @@ export class InlineMessage extends HTMLElement {
 		// Hide empty wrappers so the content column's gap doesn't leave holes.
 		for (const name of ["heading", "", "link"]) {
 			const slot = this.#shadow.querySelector(name ? `slot[name="${name}"]` : "slot:not([name])");
-			watchSlot(slot, (filled) => { slot.parentElement.hidden = !filled; });
+			hideWhenEmpty(slot);
 		}
 		this.#render();
 	}
