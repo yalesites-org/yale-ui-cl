@@ -6,7 +6,7 @@ export default {
   parameters: {
     docs: {
       description: {
-        component: 'Limits: an item with children is rendered as a dropdown toggle, so its own `href` and `current` are not used; to link the section\'s landing page, add it as the first child item. Only two levels are supported: children of a child item are not rendered.',
+        component: 'Limits: an item with children is rendered as a dropdown toggle, so its own `href` and `current` are not used; to link the section\'s landing page, add it as the first child item. Only two levels are supported: children of a child item are not rendered.\n\nEscape closes the open dropdown. An Escape from inside the menu that closes a dropdown is claimed with `preventDefault()` before it leaves the menu, so any listener outside the menu (on the menu element, a parent such as `ycl-site-header`, the document or the window) sees `event.defaultPrevented` and can leave that Escape alone.',
       },
     },
   },
