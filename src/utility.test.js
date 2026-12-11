@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addVariant, setHostRole, slotHasContent, updateLinkIcon, watchSlot } from "./utility.js";
+import { addVariant, assignOrHide, listOrHide, setHostRole, slotHasContent, updateLinkIcon, watchSlot } from "./utility.js";
 import { mount, settle } from "../test/helpers.js";
 
 describe("setHostRole", () => {
@@ -187,5 +187,53 @@ describe("updateLinkIcon", () => {
 		updateLinkIcon(link.querySelector(".fa-icon"), link, origin);
 		expect(link.querySelectorAll(".fa-icon")).toHaveLength(1);
 		expect(link.querySelector(".fa-icon").ariaLabel).toBe("(link is a download)");
+	});
+});
+
+// A manual-assignment shadow root on a host holding `lightHtml`; returns the host and the root's first element.
+const manualShadow = (lightHtml, shadowHtml) => {
+	const host = mount(`<div>${lightHtml}</div>`);
+	const shadow = host.attachShadow({ mode: "open", slotAssignment: "manual" });
+	shadow.innerHTML = shadowHtml;
+	return { host, root: shadow.firstElementChild };
+};
+
+describe("assignOrHide", () => {
+	const setup = (html) => manualShadow(html, '<div class="wrapper"><slot></slot></div>');
+
+	it("shows the wrapper and assigns the nodes to its slot", () => {
+		const { host, root: wrapper } = setup("<span>a</span><span>b</span>");
+		wrapper.hidden = true;
+		assignOrHide(wrapper, [...host.children]);
+		expect(wrapper.hidden).toBe(false);
+		expect(wrapper.querySelector("slot").assignedNodes()).toEqual([...host.children]);
+	});
+
+	it("unassigns nodes that are gone and hides the wrapper again", () => {
+		const { host, root: wrapper } = setup("<span>a</span>");
+		assignOrHide(wrapper, [...host.children]);
+		assignOrHide(wrapper, []);
+		expect(wrapper.hidden).toBe(true);
+		expect(wrapper.querySelector("slot").assignedNodes()).toEqual([]);
+	});
+});
+
+describe("listOrHide", () => {
+	const setup = (html) => manualShadow(html, '<ul class="list"></ul>');
+
+	it("lists each node in its own list item", () => {
+		const { host, root: list } = setup("<a>a</a><a>b</a>");
+		listOrHide(list, [...host.children], "item");
+		expect(list.hidden).toBe(false);
+		expect([...list.children].map((li) => li.className)).toEqual(["item", "item"]);
+		expect([...list.querySelectorAll("slot")].map((slot) => slot.assignedNodes()[0])).toEqual([...host.children]);
+	});
+
+	it("hides and empties the list when there are no nodes", () => {
+		const { host, root: list } = setup("<a>a</a>");
+		listOrHide(list, [...host.children], "item");
+		listOrHide(list, [], "item");
+		expect(list.hidden).toBe(true);
+		expect(list.children).toHaveLength(0);
 	});
 });

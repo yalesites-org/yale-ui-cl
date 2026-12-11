@@ -1,5 +1,6 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./quick-links.css?inline";
+import { assignOrHide, slotEachInListItem } from "../../utility.js";
 
 const quickLinksTemplate = document.createElement("template");
 quickLinksTemplate.innerHTML = `
@@ -56,9 +57,7 @@ export class QuickLinks extends HTMLElement {
 		const named = ["heading", "description", "image"];
 		named.forEach((name) => {
 			const nodes = children.filter((child) => child.slot === name);
-			const wrapper = this.#shadow.querySelector(`.quick-links__${name}`);
-			wrapper.hidden = nodes.length === 0;
-			wrapper.querySelector("slot").assign(...nodes);
+			assignOrHide(this.#shadow.querySelector(`.quick-links__${name}`), nodes);
 		});
 
 		// As in the Twig, a description switches the layout from stacked to side-by-side.
@@ -66,14 +65,7 @@ export class QuickLinks extends HTMLElement {
 		this.#shadow.querySelector(".quick-links").dataset.quickLinksLayout = hasDescription ? "fluid" : "stacked";
 
 		const links = children.filter((child) => !named.includes(child.slot));
-		const list = this.#shadow.querySelector(".quick-links__links");
-		list.replaceChildren(...links.map(() => {
-			const item = document.createElement("li");
-			item.className = "quick-links__list-item";
-			item.appendChild(document.createElement("slot"));
-			return item;
-		}));
-		list.querySelectorAll("slot").forEach((slot, i) => slot.assign(links[i]));
+		slotEachInListItem(this.#shadow.querySelector(".quick-links__links"), links, "quick-links__list-item");
 	}
 }
 
