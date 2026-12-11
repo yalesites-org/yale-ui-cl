@@ -52,6 +52,12 @@ describe("ycl-section-header", () => {
 		expect(part(element, ".section-header__text").hidden).toBe(true);
 	});
 
+	it("counts media with no text as content", async () => {
+		const element = mount(`<ycl-section-header><span slot="text"><img alt="Map"></span></ycl-section-header>`);
+		await settle();
+		expect(part(element, ".section-header__text").hidden).toBe(false);
+	});
+
 	it("sets the heading level by attribute, defaulting to 2", () => {
 		const element = mount(`<ycl-section-header>Events</ycl-section-header>`);
 		expect(heading(element).getAttribute("level")).toBe("2");
