@@ -223,25 +223,45 @@ describe("ycl-nav-menu", () => {
 		expect(active(menu)).toBe(contact);
 	});
 
-	it("closes a pointer-opened dropdown on Escape even when focus is on the page body", () => {
+	it("closes a pointer-opened dropdown on Escape even when focus is on the page body, without claiming it", () => {
 		const menu = mount(markup);
 		const [about] = toggles(menu);
 		about.click();
-		keydown(document.body, "Escape");
+		expect(escape(document.body).defaultPrevented).toBe(false);
 		expect(about.getAttribute("aria-expanded")).toBe("false");
 	});
 
-	it("claims Escape (preventDefault) only when focus is on the open toggle or in its dropdown", () => {
-		const menu = mount(markup);
-		const [about] = toggles(menu);
-		about.click();
-		const link = submenu(menu, about).querySelector("a");
-		link.focus();
-		expect(escape(link).defaultPrevented).toBe(true);
-		about.click();
-		about.blur();
-		expect(escape(document.body).defaultPrevented).toBe(false);
-		expect(about.getAttribute("aria-expanded")).toBe("false");
+	describe("Escape contract for parents", () => {
+		// The earliest a listener outside the menu can run: on the menu's own host element, which the
+		// event reaches before any ancestor, the document or window.
+		const seenOutside = (menu, target) => {
+			let prevented;
+			menu.addEventListener("keydown", (event) => { prevented = event.defaultPrevented; }, { once: true });
+			escape(target);
+			return prevented;
+		};
+
+		it("claims an Escape that closes a dropdown before it leaves the menu, from the dropdown or elsewhere in the menu", () => {
+			const menu = mount(markup);
+			const [about] = toggles(menu);
+			about.click();
+			const link = submenu(menu, about).querySelector("a");
+			link.focus();
+			expect(seenOutside(menu, link)).toBe(true);
+			expect(about.getAttribute("aria-expanded")).toBe("false");
+			about.click();
+			const contact = shadowOf(menu).querySelectorAll(".nav-menu__link")[1];
+			contact.focus();
+			expect(seenOutside(menu, contact)).toBe(true);
+			expect(about.getAttribute("aria-expanded")).toBe("false");
+		});
+
+		it("leaves an Escape unclaimed when no dropdown is open", () => {
+			const menu = mount(markup);
+			const link = shadowOf(menu).querySelector(".nav-menu__link");
+			link.focus();
+			expect(seenOutside(menu, link)).toBe(false);
+		});
 	});
 
 	it("ignores Escape when focus is outside the menu on something other than the body", () => {
