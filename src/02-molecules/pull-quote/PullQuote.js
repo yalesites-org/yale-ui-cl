@@ -1,6 +1,6 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./pull-quote.css?inline";
-import { watchSlot } from "../../utility.js";
+import { hideWhenEmpty } from "../../utility.js";
 
 // variant and theme are pure CSS (:host([attr])).
 const pullQuoteTemplate = document.createElement("template");
@@ -33,7 +33,7 @@ export class PullQuote extends HTMLElement {
 
 		// No attribution means no figcaption, or the em dash would be left on its own.
 		const attribution = this.#shadow.querySelector('slot[name="attribution"]');
-		watchSlot(attribution, (filled) => { attribution.parentElement.hidden = !filled; });
+		hideWhenEmpty(attribution);
 	}
 }
 

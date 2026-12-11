@@ -1,6 +1,6 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./facts-and-figures-item.css?inline";
-import { watchSlot } from "../../utility.js";
+import { hideWhenEmpty } from "../../utility.js";
 
 const factsAndFiguresItemTemplate = document.createElement("template");
 factsAndFiguresItemTemplate.innerHTML = `
@@ -33,7 +33,7 @@ export class FactsAndFiguresItem extends HTMLElement {
 		this.#shadow.appendChild(document.importNode(factsAndFiguresItemTemplate.content, true));
 
 		this.#shadow.querySelectorAll("slot").forEach((slot) => {
-			watchSlot(slot, (filled) => { slot.parentElement.hidden = !filled; });
+			hideWhenEmpty(slot);
 		});
 	}
 

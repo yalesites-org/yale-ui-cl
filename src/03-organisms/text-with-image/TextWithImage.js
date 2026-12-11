@@ -1,6 +1,6 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./text-with-image.css?inline";
-import { watchSlot } from "../../utility.js";
+import { hideWhenEmpty } from "../../utility.js";
 
 const textWithImageTemplate = document.createElement("template");
 textWithImageTemplate.innerHTML = `
@@ -50,7 +50,7 @@ export class TextWithImage extends HTMLElement {
 
 		// Empty optional parts are hidden so they don't leave stray spacing.
 		this.#shadow.querySelectorAll("slot:not([name='image'])").forEach((slot) => {
-			watchSlot(slot, (filled) => { slot.parentElement.hidden = !filled; });
+			hideWhenEmpty(slot);
 		});
 	}
 

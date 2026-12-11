@@ -1,7 +1,7 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./alert.css?inline";
 import { iconSvg } from "../../01-atoms/icons/icons.js";
-import { watchSlot } from "../../utility.js";
+import { hideWhenEmpty } from "../../utility.js";
 
 const STORAGE_PREFIX = "ys-alert-id-";
 const STATES = ["expanded", "collapsed", "dismissed"];
@@ -60,10 +60,8 @@ export class Alert extends HTMLElement {
 		this.toggle.addEventListener("click", this.clickHandler);
 
 		// Hide empty wrappers so their margins don't leave gaps.
-		for (const [selector, slotSelector] of [[".alert__text", "slot:not([name])"], [".alert__link", 'slot[name="link"]']]) {
-			const slot = this.#shadow.querySelector(slotSelector);
-			const wrapper = this.#shadow.querySelector(selector);
-			watchSlot(slot, (filled) => { wrapper.hidden = !filled; });
+		for (const selector of ["slot:not([name])", 'slot[name="link"]']) {
+			hideWhenEmpty(this.#shadow.querySelector(selector));
 		}
 		this.#render();
 	}

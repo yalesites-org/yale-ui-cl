@@ -1,6 +1,6 @@
 import { baseSheet, componentSheet } from "../../../styles/shadow.js";
 import componentStyles from "./directory-listing-card.css?inline";
-import { watchSlot } from "../../../utility.js";
+import { hideWhenEmpty } from "../../../utility.js";
 
 // Unlike the content card, only the heading is a link here: the email link must stay
 // separately clickable. The link is rendered here so it can be dropped when there's no href.
@@ -46,7 +46,7 @@ export class DirectoryListingCard extends HTMLElement {
 		this.link = this.#shadow.querySelector(".directory-listing-card__heading-link");
 
 		this.#shadow.querySelectorAll("slot:not([name='heading'])").forEach((slot) => {
-			watchSlot(slot, (filled) => { slot.parentElement.hidden = !filled; });
+			hideWhenEmpty(slot);
 		});
 	}
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addVariant, setHostRole, slotHasContent, updateLinkIcon, watchSlot } from "./utility.js";
+import { addVariant, hideWhenEmpty, setHostRole, slotHasContent, updateLinkIcon, watchSlot } from "./utility.js";
 import { mount, settle } from "../test/helpers.js";
 
 describe("setHostRole", () => {
@@ -86,6 +86,45 @@ describe("watchSlot", () => {
 		host.innerHTML = "";
 		await settle();
 		expect(seen).toEqual([false, true, false]);
+	});
+});
+
+describe("hideWhenEmpty", () => {
+	// A host whose open shadow root wraps a named slot in a div, plus a separate element to hide.
+	const wrapped = () => {
+		const host = mount("<div></div>");
+		host.attachShadow({ mode: "open" }).innerHTML = '<div class="wrapper"><slot name="part"></slot></div><p class="other"></p>';
+		return { host, slot: host.shadowRoot.querySelector("slot"), other: host.shadowRoot.querySelector(".other") };
+	};
+
+	it("hides the slot's parent at once when the slot is empty, and toggles it as content comes and goes", async () => {
+		const { host, slot } = wrapped();
+		hideWhenEmpty(slot);
+		expect(slot.parentElement.hidden).toBe(true);
+		host.innerHTML = '<b slot="part">x</b>';
+		await settle();
+		expect(slot.parentElement.hidden).toBe(false);
+		host.innerHTML = "";
+		await settle();
+		expect(slot.parentElement.hidden).toBe(true);
+	});
+
+	it("hides a given wrapper instead of the slot's parent", async () => {
+		const { host, slot, other } = wrapped();
+		hideWhenEmpty(slot, other);
+		expect(other.hidden).toBe(true);
+		expect(slot.parentElement.hidden).toBe(false);
+		host.innerHTML = '<b slot="part">x</b>';
+		await settle();
+		expect(other.hidden).toBe(false);
+	});
+
+	it("treats whitespace-only text as empty", () => {
+		const host = mount("<div>  \n  </div>");
+		host.attachShadow({ mode: "open" }).innerHTML = "<div><slot></slot></div>";
+		const slot = host.shadowRoot.querySelector("slot");
+		hideWhenEmpty(slot);
+		expect(slot.parentElement.hidden).toBe(true);
 	});
 });
 

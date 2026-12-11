@@ -1,6 +1,6 @@
 import { baseSheet, componentSheet } from "../../../styles/shadow.js";
 import componentStyles from "./custom-card.css?inline";
-import { updateLinkIcon, watchSlot } from "../../../utility.js";
+import { hideWhenEmpty, updateLinkIcon, watchSlot } from "../../../utility.js";
 
 // The heading link is rendered here rather than slotted so its ::after can stretch over the whole
 // card, making it clickable, and so it can be dropped when there's no href.
@@ -39,7 +39,7 @@ export class CustomCard extends HTMLElement {
 		this.link = this.#shadow.querySelector(".custom-card__heading-link");
 
 		const snippetSlot = this.#shadow.querySelector(".custom-card__snippet slot");
-		watchSlot(snippetSlot, (filled) => { snippetSlot.parentElement.hidden = !filled; });
+		hideWhenEmpty(snippetSlot);
 		watchSlot(this.#shadow.querySelector('slot[name="image"]'), (filled) => {
 			this.card.dataset.withImage = String(filled);
 		});
