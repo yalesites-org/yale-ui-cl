@@ -6,6 +6,7 @@ import preview from "../../../.storybook/preview.js";
 import * as stories from "./DataTable.stories.js";
 import * as pages from "../../05-page-examples/PageExamples.stories.js";
 import "./DataTable.js";
+import "../../01-atoms/text-link/Link.js";
 import "../../styles/base.css";
 import { mount, settle, shadowOf } from "../../../test/helpers.js";
 
@@ -191,5 +192,31 @@ describe("ycl-data-table on a 375px screen", () => {
 		el.query = "tall";
 		expect(visible(el)).toEqual(["Bob", "Charlie"]);
 		expect(pageOverflow()).toBe(0);
+	});
+
+	// The text link's descender halo falls back to the page background, which shows as a pale
+	// outline on the striped (gray) rows.
+	it("draws a text link's descender halo in the colour of the row it sits in", async () => {
+		document.documentElement.style.setProperty("--color-background", "rgb(1, 2, 3)");
+		try {
+			const el = mount(`
+				<ycl-data-table label="Links">
+					<table>
+						<thead><tr><th>Name</th><th>Link</th></tr></thead>
+						<tbody>
+							<tr><th scope="row"><ycl-text-link href="https://example.com/h">Typography</ycl-text-link></th><td><ycl-text-link href="https://example.com/a">Typography</ycl-text-link></td></tr>
+							<tr><td><ycl-text-link href="https://example.com/b">Typography</ycl-text-link></td></tr>
+						</tbody>
+					</table>
+				</ycl-data-table>`);
+			await settle();
+			el.querySelectorAll("ycl-text-link").forEach((link, i) => {
+				const background = getComputedStyle(link.closest("td, th")).backgroundColor;
+				const anchor = shadowOf(link).querySelector("a");
+				expect(getComputedStyle(anchor).textShadow, `row ${i + 1}`).toContain(background);
+			});
+		} finally {
+			document.documentElement.style.removeProperty("--color-background");
+		}
 	});
 });

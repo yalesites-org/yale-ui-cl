@@ -11,6 +11,8 @@
   padding: 0;
   border: 0;
   background-color: var(--color-basic-white);
+  /* The descender halo of slotted text links matches the dialog, not the page behind it. */
+  --color-text-shadow: var(--color-basic-white);
   box-shadow: var(--drop-shadow-level-1);
   color: var(--color-gray-800);
   overflow-y: auto;

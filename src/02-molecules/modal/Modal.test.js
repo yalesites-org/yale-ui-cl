@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import "./Modal.js";
+import "../../01-atoms/text-link/Link.js";
 import { mount, shadowOf } from "../../../test/helpers.js";
 
 const dialog = (modal) => shadowOf(modal).querySelector("dialog");
@@ -61,5 +62,18 @@ describe("ycl-modal", () => {
 		dialog(modal).dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
 		dialog(modal).click();
 		expect(modal.open).toBe(false);
+	});
+
+	// The text link's descender halo falls back to the page background; the dialog is always white.
+	it("draws a slotted text link's descender halo in the dialog's own background", async () => {
+		document.documentElement.style.setProperty("--color-background", "rgb(1, 2, 3)");
+		try {
+			const modal = mount(`<ycl-modal><span slot="heading">Title</span><ycl-text-link href="https://example.com">Typography</ycl-text-link></ycl-modal>`);
+			const background = getComputedStyle(dialog(modal)).backgroundColor;
+			const anchor = shadowOf(modal.querySelector("ycl-text-link")).querySelector("a");
+			expect(getComputedStyle(anchor).textShadow).toContain(background);
+		} finally {
+			document.documentElement.style.removeProperty("--color-background");
+		}
 	});
 });
