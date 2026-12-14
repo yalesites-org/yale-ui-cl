@@ -80,6 +80,7 @@ The import path is the tag without its `ycl-` prefix (`ycl-accordion` is `yale-u
 | `ycl-custom-card` | Card with heading, text, image |
 | `ycl-content-card` | Card for a post, event, profile or resource |
 | `ycl-directory-listing-card` | Person card with contact details |
+| `ycl-card-collection` | Grid or list of cards with an optional heading, intro and link; contains `ycl-content-card` or `ycl-custom-card` |
 | `ycl-tiles` | Grid of colored tiles; contains `ycl-tile-item` |
 | `ycl-tile-item` | One colored tile |
 | `ycl-facts-and-figures` | Group of statistics with heading, intro, link and background image; contains `ycl-facts-and-figures-item` |

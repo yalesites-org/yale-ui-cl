@@ -2,13 +2,7 @@ import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./section-header.css?inline";
 import "../../01-atoms/headings/Heading.js";
 import "../../01-atoms/text-link/Link.js";
-
-// Whitespace-only text (template formatting) and empty wrapper elements don't count as content.
-// An element counts when it has text or is media.
-const hasContent = (slot) => slot.assignedNodes({ flatten: true })
-	.some((node) => (node.nodeType === Node.ELEMENT_NODE
-		? node.textContent.trim() || node.matches("img, svg, picture")
-		: node.textContent.trim()));
+import { slotHasVisibleContent as hasContent } from "../../utility.js";
 
 const sectionHeaderTemplate = document.createElement("template");
 sectionHeaderTemplate.innerHTML = `
@@ -69,6 +63,12 @@ export class SectionHeader extends HTMLElement {
 	}
 
 	attributeChangedCallback() {
+		this.#render();
+	}
+
+	// Renders again. slotchange and this element's observer miss text changes inside elements that a
+	// wrapping component slots through its own slots, so such a wrapper calls this when they change.
+	refresh() {
 		this.#render();
 	}
 
