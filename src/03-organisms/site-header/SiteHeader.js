@@ -54,6 +54,7 @@ export class SiteHeader extends HTMLElement {
 		this.slotEl = this.#shadow.querySelector("slot");
 
 		this.toggle.addEventListener("click", () => this.#setOpen(!this.#open));
+		this.addEventListener("keydown", this.keydownHandler);
 		this.slotEl.addEventListener("slotchange", this.#sync);
 		this.#renderName();
 	}
@@ -66,7 +67,6 @@ export class SiteHeader extends HTMLElement {
 	disconnectedCallback() {
 		this.#media.removeEventListener("change", this.mediaHandler);
 		this.#open = false;
-		window.removeEventListener("keydown", this.keydownHandler);
 	}
 
 	attributeChangedCallback() {
@@ -95,11 +95,11 @@ export class SiteHeader extends HTMLElement {
 		if (toggleHadFocus && this.#media.matches) this.panel.focus();
 	};
 
-	// Listens on window, not the header: window's bubble listeners run after the document's, so the
-	// nav menu (which listens on the document) gets the first say. When it claims an Escape to close
-	// one of its dropdowns, the menu panel stays open. Only an Escape from inside the header counts.
+	// Listens on the header itself, so only an Escape from inside it counts. An Escape the nav menu
+	// used to close one of its dropdowns arrives already claimed (see NavMenu's navKeydownHandler),
+	// so the mobile menu stays open.
 	keydownHandler = (event) => {
-		if (event.key !== "Escape" || event.defaultPrevented || !event.composedPath().includes(this)) return;
+		if (event.key !== "Escape" || event.defaultPrevented || !this.#open) return;
 		event.preventDefault();
 		this.#setOpen(false);
 		this.toggle.focus();
@@ -125,7 +125,6 @@ export class SiteHeader extends HTMLElement {
 		this.toggle.hidden = wide;
 		this.toggle.setAttribute("expanded", String(open));
 		this.panel.hidden = !wide && !open;
-		window[open ? "addEventListener" : "removeEventListener"]("keydown", this.keydownHandler);
 		this.header.classList.toggle("site-header--wide", wide);
 		const layout = wide ? "horizontal" : "vertical";
 		this.slotEl.assignedElements()

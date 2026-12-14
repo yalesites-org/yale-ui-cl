@@ -59,17 +59,39 @@ describe("ycl-text-link", () => {
 		expect(shown()).toHaveLength(1);
 		expect(shown()[0].ariaLabel).toBe("(link is external)");
 	});
+
+	it.each([
+		["external", `href="https://example.com/"`],
+		["download", `href="https://example.com/report.pdf"`],
+		["new-window", `href="/about" target="_blank"`],
+	])("swaps the %s icon's wrapper for the chevron's when the chevron is turned on", (_, attrs) => {
+		const element = mount(`<ycl-text-link ${attrs}>Out</ycl-text-link>`);
+		expect(link(element).querySelectorAll(".link-icon")).toHaveLength(1);
+		element.setAttribute("chevron", "");
+		const wrappers = link(element).querySelectorAll(".link-icon");
+		expect(wrappers).toHaveLength(1);
+		const icons = link(element).querySelectorAll(".fa-icon");
+		expect(icons).toHaveLength(1);
+		expect(icons[0].classList).toContain("link__chevron");
+		expect(icons[0].parentElement).toBe(wrappers[0]);
+	});
 });
 
 describe("text-link icon wrapping", () => {
-	it("keeps the new-window icon on the same line as the last word", () => {
+	it.each([
+		["new-window icon", `href="https://example.com/" target="_blank"`, ".fa-icon"],
+		["chevron on an internal link", `href="/about" chevron`, ".link__chevron"],
+		["chevron on an external link", `href="https://example.com/" chevron`, ".link__chevron"],
+		["chevron on a download link", `href="https://example.com/report.pdf" chevron`, ".link__chevron"],
+		["chevron on a new-window link", `href="/about" target="_blank" chevron`, ".link__chevron"],
+	])("keeps the %s on the same line as the last word", (_, attrs, iconSelector) => {
 		const element = mount(
 			// min-content rather than 0: in a zero-width column every word overflows, and overflow-wrap
 			// then breaks it inside itself, so the icon would sit after a fragment of the word.
-			`<div style="width: min-content"><ycl-text-link href="https://example.com/" target="_blank">Read the full report</ycl-text-link></div>`,
+			`<div style="width: min-content"><ycl-text-link ${attrs}>Read the full report</ycl-text-link></div>`,
 		).firstElementChild;
-		const icon = link(element).querySelector(".fa-icon");
-		expect(icon.ariaLabel).toBe("(opens in new window)");
+		const icon = link(element).querySelector(iconSelector);
+		expect(icon).not.toBeNull();
 
 		const text = element.firstChild;
 		const range = document.createRange();
