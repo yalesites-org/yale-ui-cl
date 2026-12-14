@@ -1,7 +1,7 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./facts-and-figures.css?inline";
 import "./FactsAndFiguresItem.js";
-import { forwardAttribute, forwardAttributes, slotEachInListItem } from "../../utility.js";
+import { assignOrHide, forwardAttribute, forwardAttributes, listOrHide } from "../../utility.js";
 import { COLOR_OPTIONS } from "../../00-tokens/theme/color-options.js";
 
 const named = ["heading", "intro", "link", "image"];
@@ -82,16 +82,12 @@ export class FactsAndFigures extends HTMLElement {
 		const children = [...this.children];
 		named.forEach((name) => {
 			const nodes = children.filter((child) => child.slot === name);
-			const wrapper = this.#shadow.querySelector(`.facts-and-figures__${name}`);
-			wrapper.hidden = nodes.length === 0;
-			wrapper.querySelector("slot").assign(...nodes);
+			assignOrHide(this.#shadow.querySelector(`.facts-and-figures__${name}`), nodes);
 		});
 
 		const stats = this.#stats(children);
 		forwardAttributes(this, forwarded, stats);
-		const list = this.#shadow.querySelector(".facts-and-figures__items");
-		list.hidden = stats.length === 0;
-		slotEachInListItem(list, stats, "facts-and-figures__item");
+		listOrHide(this.#shadow.querySelector(".facts-and-figures__items"), stats, "facts-and-figures__item");
 	}
 
 	// Any value that isn't a color option renders as primary (see the CSS), so report it as primary.

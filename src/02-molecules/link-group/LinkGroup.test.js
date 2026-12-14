@@ -5,7 +5,35 @@ import { mount, settle, shadowOf } from "../../../test/helpers.js";
 
 vi.mock("../../utility.js", { spy: true });
 
+const part = (el, selector) => shadowOf(el).querySelector(selector);
+
 describe("ycl-link-group", () => {
+	it("hides a column's heading and list when nothing is slotted into them", () => {
+		const el = mount(`<ycl-link-group><a slot="links-one" href="#">One</a></ycl-link-group>`);
+		expect(part(el, ".link-group__heading--one").hidden).toBe(true);
+		expect(part(el, ".link-group__heading--two").hidden).toBe(true);
+		expect(part(el, ".link-group__links-column--two").hidden).toBe(true);
+	});
+
+	it("assigns each heading to its column's heading slot", () => {
+		const el = mount(`
+			<ycl-link-group>
+				<h3 slot="heading-one">One</h3>
+				<a slot="links-one" href="#">Link</a>
+			</ycl-link-group>`);
+		const heading = part(el, ".link-group__heading--one");
+		expect(heading.hidden).toBe(false);
+		expect(heading.querySelector("slot").assignedElements()).toEqual([el.querySelector("h3")]);
+	});
+
+	it("hides a column again when its links are removed", async () => {
+		const el = mount(`<ycl-link-group><a slot="links-two" href="#">C</a></ycl-link-group>`);
+		el.querySelector("a").remove();
+		await settle();
+		expect(part(el, ".link-group__links-column--two").hidden).toBe(true);
+		expect(part(el, ".link-group__links-column--two").children).toHaveLength(0);
+	});
+
 	it("lists each column's links in their own list items", async () => {
 		const group = mount(`
 			<ycl-link-group>
@@ -23,14 +51,6 @@ describe("ycl-link-group", () => {
 		expect(column("two").hidden).toBe(false);
 	});
 
-	it("hides a column with no links", async () => {
-		const group = mount(`<ycl-link-group><a slot="links-one" href="#a">A</a></ycl-link-group>`);
-		await settle();
-		const two = shadowOf(group).querySelector(".link-group__links-column--two");
-		expect(two.hidden).toBe(true);
-		expect(two.children).toHaveLength(0);
-	});
-
 	it("adds a list item when a link is added", async () => {
 		const group = mount(`<ycl-link-group><a slot="links-one" href="#a">A</a></ycl-link-group>`);
 		await settle();
@@ -42,10 +62,10 @@ describe("ycl-link-group", () => {
 		expect(items[1].querySelector("slot").assignedElements()).toEqual([link]);
 	});
 
-	it("builds its lists with the shared slotEachInListItem helper", async () => {
-		utility.slotEachInListItem.mockClear();
+	it("builds its lists with the shared listOrHide helper", async () => {
+		utility.listOrHide.mockClear();
 		mount(`<ycl-link-group><a slot="links-one" href="#a">A</a></ycl-link-group>`);
 		await settle();
-		expect(utility.slotEachInListItem).toHaveBeenCalled();
+		expect(utility.listOrHide).toHaveBeenCalled();
 	});
 });

@@ -5,7 +5,29 @@ import { mount, settle, shadowOf } from "../../../test/helpers.js";
 
 vi.mock("../../utility.js", { spy: true });
 
+const part = (el, selector) => shadowOf(el).querySelector(selector);
+
 describe("ycl-link-grid", () => {
+	it("hides the grid heading when nothing is slotted into it", () => {
+		const el = mount(`<ycl-link-grid><a slot="links-one" href="#">One</a></ycl-link-grid>`);
+		expect(part(el, ".link-grid__heading").hidden).toBe(true);
+	});
+
+	it("shows the grid heading and assigns it when one is slotted", () => {
+		const el = mount(`<ycl-link-grid><h2 slot="heading">Links</h2><a slot="links-one" href="#">One</a></ycl-link-grid>`);
+		const heading = part(el, ".link-grid__heading");
+		expect(heading.hidden).toBe(false);
+		expect(heading.querySelector("slot").assignedElements()).toEqual([el.querySelector("h2")]);
+	});
+
+	it("drops a column when its links are removed", async () => {
+		const el = mount(`<ycl-link-grid><a slot="links-one" href="#">A</a><a slot="links-two" href="#">B</a></ycl-link-grid>`);
+		el.querySelector('[slot="links-one"]').remove();
+		await settle();
+		expect(part(el, ".link-grid__column-wrapper--one")).toBeNull();
+		expect(part(el, ".link-grid__column-wrapper--two ul").children).toHaveLength(1);
+	});
+
 	it("lists each column's links in their own list items, only for columns with links", async () => {
 		const grid = mount(`
 			<ycl-link-grid>

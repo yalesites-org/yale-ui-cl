@@ -1,6 +1,6 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
-import { slotEachInListItem } from "../../utility.js";
 import componentStyles from "./link-grid.css?inline";
+import { assignOrHide, slotEachInListItem } from "../../utility.js";
 
 const columns = ["one", "two", "three", "four"];
 
@@ -59,10 +59,7 @@ export class LinkGrid extends HTMLElement {
 		const bySlot = (name) => children.filter((child) => child.slot === name);
 		const inner = this.#shadow.querySelector(".link-grid__inner");
 
-		const heading = inner.querySelector(".link-grid__heading");
-		const headingNodes = bySlot("heading");
-		heading.hidden = headingNodes.length === 0;
-		heading.querySelector("slot").assign(...headingNodes);
+		assignOrHide(inner.querySelector(".link-grid__heading"), bySlot("heading"));
 
 		inner.querySelectorAll(".link-grid__column-wrapper").forEach((column) => column.remove());
 		columns.forEach((column) => {

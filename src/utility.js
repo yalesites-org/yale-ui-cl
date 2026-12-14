@@ -89,6 +89,20 @@ export function slotEachInListItem(list, nodes, className) {
 	slots.forEach((slot, i) => slot.assign(nodes[i]));
 }
 
+// Hides a wrapper in a manual-slotAssignment shadow root when there are no nodes for it, and assigns
+// the nodes to its one slot otherwise. It always (re)assigns, so nodes that are gone drop out too.
+export function assignOrHide(wrapper, nodes) {
+	wrapper.hidden = nodes.length === 0;
+	wrapper.querySelector("slot").assign(...nodes);
+}
+
+// The list form of assignOrHide: hides the list when there are no nodes, and otherwise gives each
+// node its own list item (see slotEachInListItem).
+export function listOrHide(list, nodes, className) {
+	list.hidden = nodes.length === 0;
+	slotEachInListItem(list, nodes, className);
+}
+
 export function createErrorIcon() {
 		const errorIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 		const errorIconPath = document.createElementNS("http://www.w3.org/2000/svg", "path");

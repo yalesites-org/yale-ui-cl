@@ -1,6 +1,6 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
-import { slotEachInListItem } from "../../utility.js";
 import componentStyles from "./link-group.css?inline";
+import { assignOrHide, listOrHide } from "../../utility.js";
 
 const linkGroupTemplate = document.createElement("template");
 linkGroupTemplate.innerHTML = `
@@ -58,14 +58,11 @@ export class LinkGroup extends HTMLElement {
 
 		[["one", headingOne], ["two", headingTwo]].forEach(([column, nodes]) => {
 			const heading = this.#shadow.querySelector(`.link-group__heading--${column}`);
-			heading.hidden = nodes.length === 0;
 			heading.classList.toggle("link-group__heading--two-headings", twoHeadings);
-			heading.querySelector("slot").assign(...nodes);
+			assignOrHide(heading, nodes);
 
 			const list = this.#shadow.querySelector(`.link-group__links-column--${column}`);
-			const links = bySlot(`links-${column}`);
-			list.hidden = links.length === 0;
-			slotEachInListItem(list, links, "link-group__list-item");
+			listOrHide(list, bySlot(`links-${column}`), "link-group__list-item");
 		});
 	}
 }
