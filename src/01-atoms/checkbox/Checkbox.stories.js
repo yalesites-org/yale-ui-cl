@@ -1,5 +1,5 @@
 import "./Checkbox";
-import { attrs, listening, attributeArg, slotArg, eventArg } from "../../../.storybook/story-helpers.js";
+import { attrs, attributeArg, slotArg, eventArg } from "../../../.storybook/story-helpers.js";
 
 export default {
   title: 'Atoms/Checkbox',
@@ -22,8 +22,8 @@ export default {
     disabled: false,
     label: 'I have read the Yale Privacy Policy',
   },
-  render: ({ label, onInput, onChange, ...attributes }) =>
-    listening(`<ycl-checkbox${attrs(attributes)}>${label ?? ''}</ycl-checkbox>`, { input: onInput, change: onChange }),
+  render: ({ label, ...attributes }) =>
+    `<ycl-checkbox${attrs(attributes)}>${label ?? ''}</ycl-checkbox>`,
 };
 
 export const Default = {};

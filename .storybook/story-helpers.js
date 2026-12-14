@@ -13,20 +13,6 @@ export const attrs = (map) =>
     .map(([name, value]) => (value === true ? ` ${name}` : ` ${name}="${value}"`))
     .join('');
 
-// Turns a story's markup into a live element listening for each event in handlers (event name ->
-// the on<Event> arg Storybook fills with that event's action), so the Actions panel logs them.
-// html must have exactly one root element; anything else is a mistake in the story, so it throws.
-export const listening = (html, handlers) => {
-  const template = document.createElement('template');
-  template.innerHTML = html;
-  if (template.content.childElementCount !== 1) throw new Error('listening() needs markup with exactly one root element');
-  const element = template.content.firstElementChild;
-  for (const [type, handler] of Object.entries(handlers)) {
-    if (typeof handler === 'function') element.addEventListener(type, handler);
-  }
-  return element;
-};
-
 const documented = (category, description, extra) => ({
   description,
   ...extra,

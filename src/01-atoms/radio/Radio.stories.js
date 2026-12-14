@@ -1,5 +1,5 @@
 import "./Radio";
-import { attrs, listening, attributeArg, slotArg, eventArg } from "../../../.storybook/story-helpers.js";
+import { attrs, attributeArg, slotArg, eventArg } from "../../../.storybook/story-helpers.js";
 
 export default {
   title: 'Atoms/Radio',
@@ -22,8 +22,8 @@ export default {
     disabled: false,
     label: 'Option 1',
   },
-  render: ({ label, onInput, onChange, ...attributes }) =>
-    listening(`<ycl-radio${attrs(attributes)}>${label ?? ''}</ycl-radio>`, { input: onInput, change: onChange }),
+  render: ({ label, ...attributes }) =>
+    `<ycl-radio${attrs(attributes)}>${label ?? ''}</ycl-radio>`,
 };
 
 export const Default = {};
