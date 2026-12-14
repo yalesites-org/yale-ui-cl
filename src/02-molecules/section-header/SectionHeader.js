@@ -2,13 +2,7 @@ import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./section-header.css?inline";
 import "../../01-atoms/headings/Heading.js";
 import "../../01-atoms/text-link/Link.js";
-
-// Whitespace-only text (template formatting) and empty wrapper elements don't count as content.
-// An element counts when it has text or is media.
-const hasContent = (slot) => slot.assignedNodes({ flatten: true })
-	.some((node) => (node.nodeType === Node.ELEMENT_NODE
-		? node.textContent.trim() || node.matches("img, svg, picture")
-		: node.textContent.trim()));
+import { slotHasVisibleContent } from "../../utility.js";
 
 const sectionHeaderTemplate = document.createElement("template");
 sectionHeaderTemplate.innerHTML = `
@@ -75,12 +69,12 @@ export class SectionHeader extends HTMLElement {
 	#render() {
 		const level = this.getAttribute("level");
 		this.heading.setAttribute("level", /^[1-6]$/.test(level) ? level : "2");
-		this.heading.hidden = !hasContent(this.slots.heading);
-		this.text.hidden = !hasContent(this.slots.text);
+		this.heading.hidden = !slotHasVisibleContent(this.slots.heading);
+		this.text.hidden = !slotHasVisibleContent(this.slots.text);
 		const href = this.getAttribute("link-href");
 		if (href) this.link.setAttribute("href", href);
 		else this.link.removeAttribute("href");
-		this.link.hidden = !href || !hasContent(this.slots.link);
+		this.link.hidden = !href || !slotHasVisibleContent(this.slots.link);
 		// An empty row would still add a flex gap above the intro text.
 		this.top.hidden = this.heading.hidden && this.link.hidden;
 	}
