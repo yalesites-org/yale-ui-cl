@@ -1,5 +1,6 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./site-footer.css?inline";
+import { hideWhenEmpty } from "../../utility.js";
 import "../../01-atoms/wordmark/Wordmark.js";
 
 // The footer's two guardrails: the Yale wordmark and these two links are always shown. A page may
@@ -55,11 +56,7 @@ export class SiteFooter extends HTMLElement {
 		this.#shadow.appendChild(document.importNode(siteFooterTemplate.content, true));
 		this.#shadow.querySelector(".site-footer__year").textContent = new Date().getFullYear();
 		// An optional region shows only when something is slotted into it, so an empty one leaves no gap.
-		this.#shadow.querySelectorAll("slot").forEach((slot) => {
-			slot.addEventListener("slotchange", () => {
-				slot.parentElement.hidden = slot.assignedNodes({ flatten: true }).every((node) => node.nodeType === Node.TEXT_NODE && !node.textContent.trim());
-			});
-		});
+		this.#shadow.querySelectorAll("slot").forEach((slot) => hideWhenEmpty(slot));
 		this.#renderLinks();
 	}
 

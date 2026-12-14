@@ -89,6 +89,7 @@ export class NavMenu extends HTMLElement {
 
 		this.nav.addEventListener("click", this.clickHandler);
 		this.nav.addEventListener("focusout", this.focusoutHandler);
+		this.nav.addEventListener("keydown", this.navKeydownHandler);
 		this.#observer = new MutationObserver(this.#build);
 	}
 
@@ -122,24 +123,29 @@ export class NavMenu extends HTMLElement {
 		this.#setOpen(toggle.getAttribute("aria-expanded") === "true" ? null : toggle);
 	};
 
-	// Listens on the document (while a dropdown is open) rather than the nav: a dropdown opened by
-	// pointer may leave focus on the body (macOS Safari doesn't focus buttons on click). Focus goes
-	// back to the toggle only if it was on the toggle or in its dropdown, not elsewhere in the menu.
-	// Escape is only claimed (preventDefault) in that case too. When focus is on something else
-	// outside the menu (a dialog, another widget), the Escape belongs to it, so the menu ignores it;
-	// it also ignores an Escape another handler has already dealt with.
-	keydownHandler = (event) => {
+	// The contract a parent relies on (ycl-site-header does): an Escape from inside the menu that
+	// closes a dropdown is claimed with preventDefault() before it leaves the menu. It's handled on
+	// the nav, which the event reaches before any ancestor (the menu's host, a header around it, the
+	// document, window), so a parent's listener sees defaultPrevented wherever and whenever it was
+	// added. Focus goes back to the toggle only if it was on the toggle or in its dropdown, not
+	// elsewhere in the menu. An Escape another handler has already dealt with is ignored.
+	navKeydownHandler = (event) => {
 		if (event.key !== "Escape" || !this.#open || event.defaultPrevented) return;
-		const inMenu = event.composedPath().includes(this);
-		const pageFocused = (document.activeElement ?? document.body) === document.body;
-		if (!inMenu && !pageFocused) return;
 		const toggle = this.#open;
 		const focused = this.#shadow.activeElement;
-		const claim = inMenu && focused && toggle.parentElement.contains(focused);
 		this.#setOpen(null);
-		if (!claim) return;
 		event.preventDefault();
-		toggle.focus();
+		if (focused && toggle.parentElement.contains(focused)) toggle.focus();
+	};
+
+	// Listens on the document (while a dropdown is open) for an Escape from outside the menu: a
+	// dropdown opened by pointer may leave focus on the body (macOS Safari doesn't focus buttons on
+	// click), and Escape still closes it then, without claiming the key. When focus is on something
+	// else outside the menu (a dialog, another widget), the Escape belongs to it, so the menu ignores it.
+	keydownHandler = (event) => {
+		if (event.key !== "Escape" || !this.#open || event.defaultPrevented) return;
+		if ((document.activeElement ?? document.body) !== document.body) return;
+		this.#setOpen(null);
 	};
 
 	// A floating dropdown shouldn't linger over the page once the user has moved on. Inline

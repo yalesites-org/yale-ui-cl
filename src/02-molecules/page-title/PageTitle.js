@@ -1,6 +1,6 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./page-title.css?inline";
-import { watchSlot } from "../../utility.js";
+import { hideWhenEmpty } from "../../utility.js";
 import "../../01-atoms/headings/Heading.js";
 
 // A page has exactly one page title, so the heading lives in the shadow root rather than being
@@ -54,9 +54,8 @@ export class PageTitle extends HTMLElement {
 
 		// Wrappers start hidden and only show once something is slotted, so empty ones don't leave
 		// margins behind.
-		for (const [slotName, wrapper] of [["meta", ".basic-meta"], ["social-links", ".page-title__social-links"]]) {
-			const wrapperEl = this.#shadow.querySelector(wrapper);
-			watchSlot(this.#shadow.querySelector(`slot[name="${slotName}"]`), (filled) => { wrapperEl.hidden = !filled; });
+		for (const slotName of ["meta", "social-links"]) {
+			hideWhenEmpty(this.#shadow.querySelector(`slot[name="${slotName}"]`));
 		}
 	}
 

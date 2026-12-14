@@ -3,6 +3,7 @@
 import { setCustomElementsManifest } from '@storybook/web-components-vite';
 import customElements from '../custom-elements.json';
 import { DEFAULT_PALETTE, paletteGlobalType, withPalette } from './palettes.js';
+import { withEventActions } from './event-actions.js';
 
 import ('../src/styles/base.css');
 
@@ -35,7 +36,8 @@ const preview = {
   initialGlobals: {
     palette: DEFAULT_PALETTE.id,
   },
-  decorators: [withPalette],
+  // The Actions panel logs every event a component declares, with no wiring in the stories files.
+  decorators: [withEventActions, withPalette],
   parameters: {
     // Axe violations fail the story's test (npm test) instead of only being reported.
     a11y: {

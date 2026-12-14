@@ -21,11 +21,17 @@ export const mapArgs = (args, argTypes) =>
 		}),
 	);
 
-// A story's markup for the given args, as Storybook would render it.
-export const renderStory = (meta, story, args, argTypes) => {
+// What a story's render returns for the given args (a string or a live element), as Storybook
+// would call it.
+export const renderRaw = (meta, story, args, argTypes) => {
 	const render = story.render ?? meta.render;
 	if (!render) return "";
 	const mapped = mapArgs(args, argTypes);
-	const result = render(mapped, { args: mapped, argTypes });
+	return render(mapped, { args: mapped, argTypes });
+};
+
+// A story's markup for the given args, as Storybook would render it.
+export const renderStory = (meta, story, args, argTypes) => {
+	const result = renderRaw(meta, story, args, argTypes);
 	return result instanceof Node ? result.outerHTML : String(result);
 };
