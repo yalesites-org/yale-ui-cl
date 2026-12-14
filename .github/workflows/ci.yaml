@@ -40,6 +40,13 @@ jobs:
         with:
           npm-token: ${{ secrets.YALESITES_BUILD_TOKEN }}
       - run: npm run build
+      - name: Check the built icons keep the Font Awesome Free credit
+        run: |
+          files=$(grep -lE '"angle-down": ?\{ ?viewBox' dist/*.js dist/*.cjs dist/chunks/*.js)
+          [ -n "$files" ] || { echo "::error::no built file holds the icon data"; exit 1; }
+          for f in $files; do
+            grep -q "fontawesome.com/license/free" "$f" || { echo "::error file=$f::Font Awesome Free credit missing"; exit 1; }
+          done
       - run: npm run build-storybook
       - name: Report library bundle size
         run: du -sh dist/* | sort -h | tail -20

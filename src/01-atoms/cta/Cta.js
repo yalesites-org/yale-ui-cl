@@ -32,14 +32,20 @@ export class Cta extends HTMLElement { #shadow;
   attributeChangedCallback(name, oldValue, newValue) {
     this.icon = this.#shadow.querySelector(".fa-icon");
 	if (oldValue === newValue) return;
-	if (name === "href") this.link.href = newValue;
+	if (name === "href") {
+		if (newValue === null) this.link.removeAttribute("href");
+		else this.link.href = newValue;
+	}
 	if (Util.ctaAttributes.includes(name)) Util.addVariant(Util.ctaVariants(this), this.link, "cta");
   Util.updateLinkIcon(this.icon, this.link, currentURL);
   }
   
   get href() { return this.getAttribute("href"); }
   
-  set href(value) { this.setAttribute("href", value); }
+  set href(value) {
+    if (value === null) this.removeAttribute("href");
+    else this.setAttribute("href", value);
+  }
 }
 
  

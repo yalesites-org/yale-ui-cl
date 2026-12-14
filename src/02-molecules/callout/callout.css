@@ -171,6 +171,13 @@ ycl-callout-item a:visited {
   margin-inline: auto;
 }
 
+/* A centered column item is as wide as its longest word, so a long web address would push it
+   past the callout; capping it at the column lets the word break. */
+.callout__inner > *,
+.callout__inner > slot::slotted(*) {
+  max-width: 100%;
+}
+
 /* A callout on its own spans the content width rather than stopping at 40rem, as in YaleSites. */
 :host(ycl-callout-item:only-child) .callout__inner {
   max-width: var(--size-component-layout-width-content);

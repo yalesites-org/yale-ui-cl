@@ -8,7 +8,7 @@ tableTemplate.innerHTML = `
 `;
 
 /**
- * A styled, horizontally scrollable wrapper for a `<table>`.
+ * A styled, horizontally scrollable wrapper for a `table` element.
  * @slot - A `<table>`.
  */
 export class Table extends HTMLElement { #shadow;
