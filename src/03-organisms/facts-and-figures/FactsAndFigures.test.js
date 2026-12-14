@@ -204,6 +204,33 @@ describe("ycl-facts-and-figures re-rendering", () => {
 	});
 });
 
+// Checks that the text link in `host` draws its descender halo in the colour of the shadow element
+// matching `backgroundSelector`.
+const expectHaloInBackground = (host, backgroundSelector, label) => {
+	const background = getComputedStyle(shadowOf(host).querySelector(backgroundSelector)).backgroundColor;
+	const anchor = shadowOf(host.querySelector("ycl-text-link")).querySelector("a");
+	expect(getComputedStyle(anchor).textShadow, label).toContain(background);
+};
+
+// The custom properties a text link takes its colours from.
+const LINK_VARS = ["--color-link-base", "--color-link-hover", "--color-link-visited-base", "--color-link-visited-hover", "--color-text-shadow"];
+
+// A stat whose supporting text holds a text link.
+const statWithLink = (theme) => `
+	<ycl-facts-and-figures-item theme="${theme}">
+		<span slot="stat">14</span>
+		<p>Residential <ycl-text-link href="https://example.com/colleges">colleges</ycl-text-link></p>
+	</ycl-facts-and-figures-item>`;
+
+// Checks that the text link in `host` has the same link colours as `reference`.
+const expectLinkColoursOf = (host, reference) => {
+	const expected = getComputedStyle(reference);
+	const link = getComputedStyle(host.querySelector("ycl-text-link"));
+	LINK_VARS.forEach((name) => {
+		expect(link.getPropertyValue(name), name).toBe(expected.getPropertyValue(name));
+	});
+};
+
 describe("ycl-facts-and-figures options", () => {
 	const stat = (attrs = "") => `<ycl-facts-and-figures-item ${attrs}><span slot="stat">1</span>x</ycl-facts-and-figures-item>`;
 
@@ -316,11 +343,35 @@ describe("ycl-facts-and-figures options", () => {
 			</ycl-facts-and-figures>
 		`));
 		await settle();
-		groups.forEach((group, i) => {
-			const background = getComputedStyle(shadowOf(group).querySelector(".facts-and-figures")).backgroundColor;
-			const anchor = shadowOf(group.querySelector("ycl-text-link")).querySelector("a");
-			expect(getComputedStyle(anchor).textShadow, themes[i]).toContain(background);
-		});
+		groups.forEach((group, i) => expectHaloInBackground(group, ".facts-and-figures", themes[i]));
+	});
+
+	// A stat sets link colours for its own background (see the next block); inside a group the stat
+	// has no background, so its links must keep the group's.
+	it("gives a text link inside a stat the group's link colours, whatever the stat's theme", async () => {
+		const group = mount(`
+			<ycl-facts-and-figures theme="accent-1">
+				<p slot="intro">Some intro text.</p>
+				${statWithLink("primary")}
+			</ycl-facts-and-figures>
+		`);
+		await settle();
+		expectLinkColoursOf(group, group.querySelector('[slot="intro"]'));
+	});
+});
+
+describe("ycl-facts-and-figures-item text links", () => {
+	it("draws a text link's descender halo in the stat's background colour", async () => {
+		const themes = ["primary", "secondary", "tertiary", "accent-1", "accent-2"];
+		const stats = themes.map((theme) => mount(statWithLink(theme)));
+		await settle();
+		stats.forEach((stat, i) => expectHaloInBackground(stat, ".facts-and-figures-item", themes[i]));
+	});
+
+	it("leaves a text link in a stat with no background the page's link colours", async () => {
+		const stat = mount(statWithLink("default"));
+		await settle();
+		expectLinkColoursOf(stat, stat.parentElement);
 	});
 });
 

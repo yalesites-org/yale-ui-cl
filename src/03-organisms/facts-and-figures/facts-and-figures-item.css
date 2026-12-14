@@ -42,6 +42,18 @@
   --color-facts-and-figures-item-content: currentcolor;
 }
 
+/* Text links in a stat with a background take the stat's text colour, visited included, so they
+   stay readable on every option; the underline animation still marks hover. The descender halo is
+   drawn in the stat's background. theme="default" has no background, so its links keep the
+   page's colours, and inside ycl-facts-and-figures the group resets these to its own. */
+:host(ycl-facts-and-figures-item:not([theme="default"])) {
+  --color-link-base: var(--color-facts-and-figures-item-content);
+  --color-link-hover: var(--color-facts-and-figures-item-content);
+  --color-link-visited-base: var(--color-facts-and-figures-item-content);
+  --color-link-visited-hover: var(--color-facts-and-figures-item-content);
+  --color-text-shadow: var(--color-facts-and-figures-item-theme);
+}
+
 /* The stat. */
 .facts-and-figures-item {
   --eyebrow-width: var(--size-spacing-11);
