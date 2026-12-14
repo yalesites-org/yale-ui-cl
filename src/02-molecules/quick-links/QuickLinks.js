@@ -1,4 +1,5 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
+import { slotEachInListItem } from "../../utility.js";
 import componentStyles from "./quick-links.css?inline";
 
 const quickLinksTemplate = document.createElement("template");
@@ -66,14 +67,7 @@ export class QuickLinks extends HTMLElement {
 		this.#shadow.querySelector(".quick-links").dataset.quickLinksLayout = hasDescription ? "fluid" : "stacked";
 
 		const links = children.filter((child) => !named.includes(child.slot));
-		const list = this.#shadow.querySelector(".quick-links__links");
-		list.replaceChildren(...links.map(() => {
-			const item = document.createElement("li");
-			item.className = "quick-links__list-item";
-			item.appendChild(document.createElement("slot"));
-			return item;
-		}));
-		list.querySelectorAll("slot").forEach((slot, i) => slot.assign(links[i]));
+		slotEachInListItem(this.#shadow.querySelector(".quick-links__links"), links, "quick-links__list-item");
 	}
 }
 

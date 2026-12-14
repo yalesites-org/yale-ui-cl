@@ -1,4 +1,5 @@
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
+import { slotEachInListItem } from "../../utility.js";
 import componentStyles from "./link-grid.css?inline";
 
 const columns = ["one", "two", "three", "four"];
@@ -71,18 +72,22 @@ export class LinkGrid extends HTMLElement {
 
 			const wrapper = document.createElement("div");
 			wrapper.className = `link-grid__column-wrapper link-grid__column-wrapper--${column}`;
-			wrapper.innerHTML = `
-				${columnHeading.length ? `<div class="link-grid__column-heading"><slot></slot></div>` : ""}
-				<ul class="link-grid__links-column link-grid__links-column--${column}">
-					${links.map(() => `<li class="link-grid__list-item"><slot></slot></li>`).join("")}
-				</ul>
-			`;
-			wrapper.classList.toggle("link-grid__column-wrapper--has-heading", columnHeading.length > 0);
+			let headingSlot;
+			if (columnHeading.length) {
+				const headingWrapper = document.createElement("div");
+				headingWrapper.className = "link-grid__column-heading";
+				headingSlot = headingWrapper.appendChild(document.createElement("slot"));
+				wrapper.appendChild(headingWrapper);
+				wrapper.classList.add("link-grid__column-wrapper--has-heading");
+			}
+			const list = document.createElement("ul");
+			list.className = `link-grid__links-column link-grid__links-column--${column}`;
+			wrapper.appendChild(list);
 			inner.appendChild(wrapper);
 
-			const headingSlot = wrapper.querySelector(".link-grid__column-heading slot");
-			if (headingSlot) headingSlot.assign(...columnHeading);
-			wrapper.querySelectorAll(".link-grid__list-item slot").forEach((slot, i) => slot.assign(links[i]));
+			// Assign once the slots are in the shadow root, as slotEachInListItem does.
+			headingSlot?.assign(...columnHeading);
+			slotEachInListItem(list, links, "link-grid__list-item");
 		});
 	}
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addVariant, setHostRole, slotHasContent, updateLinkIcon, watchSlot } from "./utility.js";
+import { addVariant, setHostRole, slotEachInListItem, slotHasContent, updateLinkIcon, watchSlot } from "./utility.js";
 import { mount, settle } from "../test/helpers.js";
 
 describe("setHostRole", () => {
@@ -187,5 +187,25 @@ describe("updateLinkIcon", () => {
 		updateLinkIcon(link.querySelector(".fa-icon"), link, origin);
 		expect(link.querySelectorAll(".fa-icon")).toHaveLength(1);
 		expect(link.querySelector(".fa-icon").ariaLabel).toBe("(link is a download)");
+	});
+});
+
+describe("slotEachInListItem", () => {
+	it("replaces the list with one classed item per node, each slotting its node", () => {
+		const host = mount(`<div><a href="#a">A</a><a href="#b">B</a></div>`);
+		const root = host.attachShadow({ mode: "open", slotAssignment: "manual" });
+		const list = root.appendChild(document.createElement("ul"));
+		list.append(document.createElement("li"));
+		const nodes = [...host.children];
+		slotEachInListItem(list, nodes, "thing__item");
+		expect([...list.children].map((li) => li.className)).toEqual(["thing__item", "thing__item"]);
+		expect([...list.children].map((li) => li.querySelector("slot").assignedNodes()[0])).toEqual(nodes);
+	});
+
+	it("empties the list when there are no nodes", () => {
+		const list = document.createElement("ul");
+		list.append(document.createElement("li"));
+		slotEachInListItem(list, [], "thing__item");
+		expect(list.children).toHaveLength(0);
 	});
 });
