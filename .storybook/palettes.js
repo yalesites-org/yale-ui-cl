@@ -47,6 +47,7 @@ export const PALETTE_SWAPS = [
       'ycl-action-banner',
       'ycl-callout',
       'ycl-content-spotlight-portrait',
+      'ycl-facts-and-figures',
       'ycl-image-banner',
       'ycl-link-grid',
       'ycl-pull-quote',

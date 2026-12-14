@@ -24,13 +24,13 @@
 }
 
 /* 64px under the heading from 992px up, 40px below it, matching the YaleSites gallery heading. */
-ycl-heading {
+.gallery__heading {
   display: block;
   margin-bottom: var(--size-spacing-10);
 }
 
 @media (max-width: 991.95px) {
-  ycl-heading {
+  .gallery__heading {
     margin-bottom: var(--size-spacing-8);
   }
 }
@@ -124,6 +124,7 @@ ycl-heading {
   width: 100vw;
   max-width: none;
   height: 100vh;
+  height: 100dvh;
   max-height: none;
   margin: 0;
   padding: var(--size-spacing-5);
@@ -308,4 +309,14 @@ ycl-heading {
 .viewer__caption-text a:focus-visible {
   outline: var(--size-thickness-2) solid var(--color-basic-white);
   outline-offset: var(--size-spacing-1);
+}
+
+.viewer__announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -20,6 +20,9 @@ const TEXT = {
 	"accent-2": "white",
 };
 
+// The palette color options, in palette order.
+export const COLOR_OPTIONS = Object.keys(COLORS);
+
 // An object with one entry per palette color option, e.g. { primary: describe("primary"), ... }.
 const byColor = (describe) => Object.fromEntries(Object.keys(COLORS).map((name) => [name, describe(name)]));
 
@@ -41,7 +44,6 @@ const ACCENTS = {
 
 // Single options that differ from the shared wording.
 const OVERRIDES = {
-	"ycl-facts-and-figures": { default: "no background, takes the text color around it" },
 	"ycl-inline-message": { "accent-1": "light gray background, Yale blue text" },
 };
 

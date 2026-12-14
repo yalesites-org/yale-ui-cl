@@ -36,7 +36,7 @@
 }
 
 :host(ycl-image-block[alignment="left"]) .figure {
-  max-width: var(--size-component-layout-width-content);
+  max-width: var(--image-block-max-width, var(--size-component-layout-width-content));
 }
 
 .content-image ::slotted(img),

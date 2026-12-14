@@ -13,7 +13,7 @@ buttonTemplate.innerHTML = `<button class="button cta" type="button"><slot></slo
 // are always buttons, whatever the href. CTA variants come from the same attributes as
 // ycl-cta-link (e.g. variant="filled" radius="pill").
 /**
- * A button styled as a call to action. Renders a `<button>`, or a link when given an href.
+ * A button styled as a call to action. Renders a `button` element, or a link when given an href.
  * @attr {"filled"|"outline"} variant - Visual style. Without it the CTA is filled.
  * @attr {"1"|"2"|"4"} outline-weight - Border thickness of an outline CTA. Leave it off for the default 2px.
  * @attr {"none"|"rise"|"wipe"} animate - Hover animation. Leave it off for the default fade; none turns animation off.
