@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addVariant, setHostRole, slotHasContent, updateLinkIcon, watchSlot } from "./utility.js";
+import { addVariant, assignOrHide, hideWhenEmpty, listOrHide, setHostRole, slotEachInListItem, slotHasContent, updateLinkIcon, watchSlot } from "./utility.js";
 import { mount, settle } from "../test/helpers.js";
 
 describe("setHostRole", () => {
@@ -86,6 +86,45 @@ describe("watchSlot", () => {
 		host.innerHTML = "";
 		await settle();
 		expect(seen).toEqual([false, true, false]);
+	});
+});
+
+describe("hideWhenEmpty", () => {
+	// A host whose open shadow root wraps a named slot in a div, plus a separate element to hide.
+	const wrapped = () => {
+		const host = mount("<div></div>");
+		host.attachShadow({ mode: "open" }).innerHTML = '<div class="wrapper"><slot name="part"></slot></div><p class="other"></p>';
+		return { host, slot: host.shadowRoot.querySelector("slot"), other: host.shadowRoot.querySelector(".other") };
+	};
+
+	it("hides the slot's parent at once when the slot is empty, and toggles it as content comes and goes", async () => {
+		const { host, slot } = wrapped();
+		hideWhenEmpty(slot);
+		expect(slot.parentElement.hidden).toBe(true);
+		host.innerHTML = '<b slot="part">x</b>';
+		await settle();
+		expect(slot.parentElement.hidden).toBe(false);
+		host.innerHTML = "";
+		await settle();
+		expect(slot.parentElement.hidden).toBe(true);
+	});
+
+	it("hides a given wrapper instead of the slot's parent", async () => {
+		const { host, slot, other } = wrapped();
+		hideWhenEmpty(slot, other);
+		expect(other.hidden).toBe(true);
+		expect(slot.parentElement.hidden).toBe(false);
+		host.innerHTML = '<b slot="part">x</b>';
+		await settle();
+		expect(other.hidden).toBe(false);
+	});
+
+	it("treats whitespace-only text as empty", () => {
+		const host = mount("<div>  \n  </div>");
+		host.attachShadow({ mode: "open" }).innerHTML = "<div><slot></slot></div>";
+		const slot = host.shadowRoot.querySelector("slot");
+		hideWhenEmpty(slot);
+		expect(slot.parentElement.hidden).toBe(true);
 	});
 });
 
@@ -187,5 +226,73 @@ describe("updateLinkIcon", () => {
 		updateLinkIcon(link.querySelector(".fa-icon"), link, origin);
 		expect(link.querySelectorAll(".fa-icon")).toHaveLength(1);
 		expect(link.querySelector(".fa-icon").ariaLabel).toBe("(link is a download)");
+	});
+});
+
+// A manual-assignment shadow root on a host holding `lightHtml`; returns the host and the root's first element.
+const manualShadow = (lightHtml, shadowHtml) => {
+	const host = mount(`<div>${lightHtml}</div>`);
+	const shadow = host.attachShadow({ mode: "open", slotAssignment: "manual" });
+	shadow.innerHTML = shadowHtml;
+	return { host, root: shadow.firstElementChild };
+};
+
+describe("assignOrHide", () => {
+	const setup = (html) => manualShadow(html, '<div class="wrapper"><slot></slot></div>');
+
+	it("shows the wrapper and assigns the nodes to its slot", () => {
+		const { host, root: wrapper } = setup("<span>a</span><span>b</span>");
+		wrapper.hidden = true;
+		assignOrHide(wrapper, [...host.children]);
+		expect(wrapper.hidden).toBe(false);
+		expect(wrapper.querySelector("slot").assignedNodes()).toEqual([...host.children]);
+	});
+
+	it("unassigns nodes that are gone and hides the wrapper again", () => {
+		const { host, root: wrapper } = setup("<span>a</span>");
+		assignOrHide(wrapper, [...host.children]);
+		assignOrHide(wrapper, []);
+		expect(wrapper.hidden).toBe(true);
+		expect(wrapper.querySelector("slot").assignedNodes()).toEqual([]);
+	});
+});
+
+describe("listOrHide", () => {
+	const setup = (html) => manualShadow(html, '<ul class="list"></ul>');
+
+	it("lists each node in its own list item", () => {
+		const { host, root: list } = setup("<a>a</a><a>b</a>");
+		listOrHide(list, [...host.children], "item");
+		expect(list.hidden).toBe(false);
+		expect([...list.children].map((li) => li.className)).toEqual(["item", "item"]);
+		expect([...list.querySelectorAll("slot")].map((slot) => slot.assignedNodes()[0])).toEqual([...host.children]);
+	});
+
+	it("hides and empties the list when there are no nodes", () => {
+		const { host, root: list } = setup("<a>a</a>");
+		listOrHide(list, [...host.children], "item");
+		listOrHide(list, [], "item");
+		expect(list.hidden).toBe(true);
+		expect(list.children).toHaveLength(0);
+	});
+});
+
+describe("slotEachInListItem", () => {
+	it("replaces the list with one classed item per node, each slotting its node", () => {
+		const host = mount(`<div><a href="#a">A</a><a href="#b">B</a></div>`);
+		const root = host.attachShadow({ mode: "open", slotAssignment: "manual" });
+		const list = root.appendChild(document.createElement("ul"));
+		list.append(document.createElement("li"));
+		const nodes = [...host.children];
+		slotEachInListItem(list, nodes, "thing__item");
+		expect([...list.children].map((li) => li.className)).toEqual(["thing__item", "thing__item"]);
+		expect([...list.children].map((li) => li.querySelector("slot").assignedNodes()[0])).toEqual(nodes);
+	});
+
+	it("empties the list when there are no nodes", () => {
+		const list = document.createElement("ul");
+		list.append(document.createElement("li"));
+		slotEachInListItem(list, [], "thing__item");
+		expect(list.children).toHaveLength(0);
 	});
 });

@@ -17,7 +17,7 @@ import "../02-molecules/cards/directory-listing-card/DirectoryListingCard";
 import "../02-molecules/cards/content-card/ContentCard";
 import "../03-organisms/content-spotlight-portrait/ContentSpotlightPortrait";
 import "../02-molecules/data-table/DataTable";
-import "../02-molecules/facts-and-figures/FactsAndFigures";
+import "../03-organisms/facts-and-figures/FactsAndFigures";
 import "../02-molecules/image/ImageBlock";
 import "../02-molecules/inline-message/InlineMessage";
 import "../02-molecules/link-grid/LinkGrid";
@@ -36,7 +36,7 @@ import "../03-organisms/tabs/Tabs";
 import "../02-molecules/taxonomy-display/TaxonomyDisplay";
 import "../02-molecules/text/Text";
 import "../03-organisms/text-with-image/TextWithImage";
-import "../02-molecules/tile-item/TileItem";
+import "../03-organisms/tiles/Tiles";
 import "../02-molecules/video/Video";
 import "../02-molecules/wrapped-callout/WrappedCallout";
 import "../02-molecules/wrapped-image/WrappedImage";
@@ -130,8 +130,11 @@ const departmentHomepage = () => page("homepage-main", {
 			<ycl-cta-link variant="outline" href="#">Contact the department</ycl-cta-link>
 		</ycl-quick-links>
 
-		${section("The department by the numbers", grid(departmentFacts.map(([icon, stat, label]) =>
-			`<ycl-facts-and-figures theme="primary" padded><ycl-icon slot="icon" name="${icon}"></ycl-icon><span slot="stat">${stat}</span>${label}</ycl-facts-and-figures>`), "14rem"))}
+		${contained(`<ycl-facts-and-figures theme="primary">
+			<ycl-heading level="2" slot="heading">The department by the numbers</ycl-heading>
+			${departmentFacts.map(([icon, stat, label]) =>
+				`<ycl-facts-and-figures-item><ycl-icon slot="icon" name="${icon}"></ycl-icon><span slot="stat">${stat}</span>${label}</ycl-facts-and-figures-item>`).join("")}
+		</ycl-facts-and-figures>`)}
 
 		<ycl-text-with-image theme="default" width="site" position="image-left" vertical-align="middle" image-style="inline" focus="equal">
 			<ycl-image slot="image"><img src="${placeholder(900, 600)}" alt="Researchers reviewing results on a laptop in the lab"></ycl-image>
@@ -144,8 +147,8 @@ const departmentHomepage = () => page("homepage-main", {
 		${section("Explore the department", grid(departmentCards.map(([heading, text]) =>
 			`<ycl-custom-card href="#"><ycl-image slot="image" ratio="3x2"><img src="${placeholder(600, 400)}" alt=""></ycl-image><ycl-heading level="3" slot="heading">${heading}</ycl-heading><p>${text}</p></ycl-custom-card>`)))}
 
-		${section("Ways to get involved", grid(waysToGetInvolved.map(([theme, label], i) =>
-			`<ycl-tile-item theme="${theme}" href="#" style="min-height: 14rem;"><span slot="heading">${String(i + 1).padStart(2, "0")}</span>${label}</ycl-tile-item>`), "14rem"))}
+		${section("Ways to get involved", `<ycl-tiles>${waysToGetInvolved.map(([theme, label], i) =>
+			`<ycl-tile-item theme="${theme}" href="#" style="min-height: 14rem;"><span slot="heading">${String(i + 1).padStart(2, "0")}</span>${label}</ycl-tile-item>`).join("")}</ycl-tiles>`)}
 
 		<ycl-callout theme="tertiary" alignment="center">
 			<ycl-callout-item>

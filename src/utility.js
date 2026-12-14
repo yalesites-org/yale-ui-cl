@@ -32,6 +32,11 @@ export function watchSlot(slot, onChange) {
 	update();
 }
 
+// Hides an optional part (the slot's parent by default) whenever its slot has no content.
+export function hideWhenEmpty(slot, wrapper = slot.parentElement) {
+	watchSlot(slot, (filled) => { wrapper.hidden = !filled; });
+}
+
 // CTA options shared by ycl-cta-link and ycl-button. Each maps to a cta.css modifier:
 // variant="outline" -> cta--outline, outline-weight="4" -> cta--outline-weight-4,
 // animate="wipe" -> cta--animate-wipe, radius="pill" -> cta--radius-pill. Values cta.css doesn't
@@ -56,6 +61,51 @@ export function ctaVariants(host) {
 	]
 		.filter(Boolean)
 		.join(" ");
+}
+
+// A group option copied onto a group's items (ycl-tiles, ycl-facts-and-figures). A null value
+// removes it from the items. Unchanged items are skipped so they don't rerun attributeChangedCallback.
+export function forwardAttribute(targets, name, value) {
+	targets.forEach((target) => {
+		if (target.getAttribute(name) === value) return;
+		if (value === null) target.removeAttribute(name);
+		else target.setAttribute(name, value);
+	});
+}
+
+// Copies each of the named options the host has onto its items.
+export function forwardAttributes(host, names, targets) {
+	names.forEach((name) => {
+		if (host.hasAttribute(name)) forwardAttribute(targets, name, host.getAttribute(name));
+	});
+}
+
+// Lists each node in its own <li> in a manual-slotAssignment shadow root, so assistive tech gets
+// real list markup (a named slot can only project into one place).
+export function slotEachInListItem(list, nodes, className) {
+	const slots = nodes.map(() => document.createElement("slot"));
+	list.replaceChildren(...slots.map((slot) => {
+		const item = document.createElement("li");
+		item.className = className;
+		item.appendChild(slot);
+		return item;
+	}));
+	// Assign once the slots are in the shadow root, rather than relying on assignment surviving insertion.
+	slots.forEach((slot, i) => slot.assign(nodes[i]));
+}
+
+// Hides a wrapper in a manual-slotAssignment shadow root when there are no nodes for it, and assigns
+// the nodes to its one slot otherwise. It always (re)assigns, so nodes that are gone drop out too.
+export function assignOrHide(wrapper, nodes) {
+	wrapper.hidden = nodes.length === 0;
+	wrapper.querySelector("slot").assign(...nodes);
+}
+
+// The list form of assignOrHide: hides the list when there are no nodes, and otherwise gives each
+// node its own list item (see slotEachInListItem).
+export function listOrHide(list, nodes, className) {
+	list.hidden = nodes.length === 0;
+	slotEachInListItem(list, nodes, className);
 }
 
 export function createErrorIcon() {
@@ -108,7 +158,7 @@ export function createIconSvg(icon, label) {
 // atomic inline like an <svg>, so the icon sits in a nowrap span behind a word joiner (U+2060),
 // which forbids a break between the link's last word and the span. The joiner is hidden from
 // assistive tech so the link's accessible name is unchanged.
-function linkIconWrapper(svg) {
+export function linkIconWrapper(svg) {
 	const wrapper = document.createElement("span");
 	wrapper.classList.add("link-icon");
 	wrapper.style.whiteSpace = "nowrap";
@@ -119,6 +169,12 @@ function linkIconWrapper(svg) {
 	return wrapper;
 }
 
+// Removes a link's icon along with its .link-icon wrapper, plus any stray wrapper left in the link.
+export function removeLinkIcon(icon, link) {
+	if (icon) (icon.closest(".link-icon") ?? icon).remove();
+	link.querySelectorAll(":scope > .link-icon").forEach((wrapper) => wrapper.remove());
+}
+
 export function updateLinkIcon(icon, link, currentURL) {
 	// pathname excludes the query string and hash, so "file.pdf?x=1#page=2" still reads as "pdf"
 	const extension = link.pathname.split(".").pop().toLowerCase();
@@ -126,9 +182,7 @@ export function updateLinkIcon(icon, link, currentURL) {
 	// mailto:, tel:, etc. have an origin of "null", so only http(s) links can be external
 	const isWebLink = link.protocol === "http:" || link.protocol === "https:";
 
-	// Remove the previous icon along with its wrapper
-	if (icon) (icon.closest(".link-icon") ?? icon).remove();
-	link.querySelectorAll(":scope > .link-icon").forEach((wrapper) => wrapper.remove());
+	removeLinkIcon(icon, link);
 
 	let svg;
 	if (isWebLink && downloadExts.includes(extension)) { // Download link
