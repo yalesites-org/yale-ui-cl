@@ -123,8 +123,10 @@ describe("ycl-site-header", () => {
 		await userEvent.keyboard("{Escape}");
 		expect(dropdown.getAttribute("aria-expanded")).toBe("false");
 		expect(toggle(header).getAttribute("expanded")).toBe("true");
+		expect(shadowOf(menu(header)).activeElement).toBe(dropdown);
 		await userEvent.keyboard("{Escape}");
 		expect(toggle(header).getAttribute("expanded")).toBe("false");
+		expect(root(header).activeElement).toBe(toggle(header));
 	});
 
 	it("leaves Escape alone while the mobile menu is closed", async () => {
