@@ -131,6 +131,8 @@ ycl-search-result > [slot="breadcrumbs"] li {
   position: relative;
   display: flex;
   align-items: center;
+  /* Lets a long crumb (a web address) break rather than overflow the row. */
+  min-width: 0;
 }
 
 ycl-search-result > [slot="breadcrumbs"] li:not(:last-child) {

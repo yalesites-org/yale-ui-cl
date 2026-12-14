@@ -1,6 +1,7 @@
-/* Custom elements default to display: inline. A column flex host lets the tile below grow to
-   whatever height the host is given (a min-height, or a stretched grid cell), so the theme
-   colour fills it at every width rather than stopping at the content. */
+/* Custom elements default to display: inline. A flex column (rather than height: 100% on the
+   tile) lets the tile fill whatever height the host gets: a min-height on the tile, or the row
+   height when ycl-tiles stretches it in its grid, including the single-column mobile layout.
+   height: 100% also fills a cell outside ycl-tiles, such as an <li> in a page's own grid. */
 :host(ycl-tile-item) {
   display: flex;
   flex-direction: column;
@@ -8,6 +9,14 @@
 }
 
 :host(ycl-tile-item) [hidden] {
+  display: none !important;
+}
+
+/* presentation shows only its area; without it, each area hides itself when its slot is empty. */
+:host(ycl-tile-item[presentation="heading"]) .tile__item__icon,
+:host(ycl-tile-item[presentation="icon"]) .tile__item__heading,
+:host(ycl-tile-item[presentation="text-only"]) .tile__item__icon,
+:host(ycl-tile-item[presentation="text-only"]) .tile__item__heading {
   display: none !important;
 }
 
@@ -66,21 +75,27 @@ ycl-tile-item picture[slot="image"] img {
   display: flex;
   flex-flow: column nowrap;
   justify-content: flex-start;
+  flex: 1 1 auto;
   position: relative;
   width: 100%;
   max-width: 100%;
-  flex: 1 0 auto;
   z-index: 0;
   background-color: var(--color-tile-item-theme);
   color: var(--color-tile-item-content);
 }
 
 .tile__item__inner {
-  flex: 1 0 auto;
   display: flex;
   flex-flow: column nowrap;
+  flex: 1 1 auto;
   padding: var(--size-spacing-8) var(--size-spacing-6);
   align-items: flex-start;
+}
+
+/* A start-, end- or center-aligned column item is as wide as its longest word, so a long web
+   address would push the tile wider than the page; capping it at the column lets the word break. */
+.tile__item__inner > * {
+  max-width: 100%;
 }
 
 :host(ycl-tile-item[alignment="right"]) .tile__item__inner {
@@ -91,9 +106,10 @@ ycl-tile-item picture[slot="image"] img {
   align-items: center;
 }
 
-/* With a heading or icon, that part grows to push the content down; text-only tiles get there
+/* Content sits at the bottom of the tile unless vertical-alignment is top, as in YaleSites.
+   With a heading or icon, that part grows to push the content down; text-only tiles get there
    by justifying the column to the end. */
-:host(ycl-tile-item[vertical-alignment="bottom"]) .tile__item__inner {
+:host(ycl-tile-item:not([vertical-alignment="top"])) .tile__item__inner {
   justify-content: flex-end;
 }
 
@@ -142,8 +158,8 @@ ycl-tile-item picture[slot="image"] img {
   flex: 0 auto;
 }
 
-:host(ycl-tile-item[vertical-alignment="bottom"]) .tile__item__heading,
-:host(ycl-tile-item[vertical-alignment="bottom"]) .tile__item__icon {
+:host(ycl-tile-item:not([vertical-alignment="top"])) .tile__item__heading,
+:host(ycl-tile-item:not([vertical-alignment="top"])) .tile__item__icon {
   flex: 1 auto;
 }
 
@@ -173,7 +189,7 @@ ycl-tile-item picture[slot="image"] img {
   margin: 0;
 }
 
-:host(ycl-tile-item[vertical-alignment="bottom"]) .tile__item__content {
+:host(ycl-tile-item:not([vertical-alignment="top"])) .tile__item__content {
   flex: 0 auto;
 }
 
@@ -194,17 +210,20 @@ ycl-tile-item picture[slot="image"] img {
   text-decoration: none;
 }
 
-.tile__item__link .fa-icon {
-  height: 0.8em;
-  width: 0.8em;
-  fill: currentColor;
-}
-
 .tile__item__link::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
+}
+
+/* External, download and new-window icon, added by updateLinkIcon() in utility.js. */
+.tile__item__link .fa-icon {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  fill: currentcolor;
+  vertical-align: baseline;
 }
 
 .tile__item__link:visited {

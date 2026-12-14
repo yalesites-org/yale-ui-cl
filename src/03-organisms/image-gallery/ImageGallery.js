@@ -3,6 +3,8 @@ import componentStyles from "./image-gallery.css?inline";
 import { iconSvg } from "../../01-atoms/icons/icons.js";
 import "../../01-atoms/headings/Heading.js";
 
+const headingLevels = ["1", "2", "3", "4", "5", "6"];
+
 // Marks a thumbnail as one that opens a larger view. Decorative: the button's name comes from the image.
 const expandIcon = iconSvg("maximize", "gallery__expand");
 const galleryTemplate = document.createElement("template");
@@ -25,6 +27,7 @@ viewerTemplate.innerHTML = `
 			<button class="viewer__caption-toggle" type="button" aria-expanded="false" hidden>Show more</button>
 		</div>
 		<p class="viewer__pager" aria-live="polite"></p>
+		<p class="viewer__announce" aria-live="polite"></p>
 	</dialog>
 `;
 
@@ -53,7 +56,7 @@ function captionNodes(source) {
  * A grid of images: 2 across on small screens, 3 from the medium breakpoint, 4 from the large.
  * Add `interactive` to open each image in a full-screen viewer with previous and next buttons that
  * wrap around, a numbered pager and the image's caption.
- * Every child is one item: use a ycl-image (or a plain `<img>`), or a ycl-image-block when the item
+ * Every child is one item: use a ycl-image (or a plain `img` element), or a ycl-image-block when the item
  * has a caption; captions show in the viewer only. Each image needs alt text.
  * An item can also carry a caption heading: an element with `slot="caption-heading"` (its text becomes an h2 in
  * the viewer, and its `id`, if any, is kept so a link can target it). Caption markup is copied as written, keeping
@@ -134,10 +137,12 @@ export class ImageGallery extends HTMLElement {
 		if (text) {
 			if (!this.#heading) {
 				this.#heading = document.createElement("ycl-heading");
+				this.#heading.className = "gallery__heading";
 				this.#shadow.prepend(this.#heading);
 			}
 			this.#heading.textContent = text;
-			this.#heading.setAttribute("level", this.getAttribute("heading-level") || "2");
+			const level = this.getAttribute("heading-level");
+			this.#heading.setAttribute("level", headingLevels.includes(level) ? level : "2");
 		} else {
 			this.#heading?.remove();
 			this.#heading = null;
@@ -176,6 +181,11 @@ export class ImageGallery extends HTMLElement {
 		}));
 		if (this.interactive) this.#ensureViewer();
 		else this.#removeViewer();
+		// An open viewer still shows the old children: close it if none are left, else refresh it.
+		if (this.#viewer?.open) {
+			if (this.#items.length) this.#show(Math.min(this.#index, this.#items.length - 1));
+			else this.#viewer.close();
+		}
 	}
 
 	#ensureViewer() {
@@ -281,6 +291,9 @@ export class ImageGallery extends HTMLElement {
 		for (const el of [copy, ...copy.querySelectorAll("[ratio]")]) el.removeAttribute("ratio");
 		this.#viewer.querySelector(".viewer__stage").replaceChildren(copy);
 		this.#viewer.querySelector(".viewer__pager").textContent = `${this.#index + 1} / ${count}`;
+		// Focus stays on the step button, so say which photo is showing.
+		this.#viewer.querySelector(".viewer__announce").textContent =
+			copy.matches("img") ? copy.alt : (copy.querySelector("img")?.alt ?? "");
 		this.#viewer.querySelector(".viewer__caption").hidden = !captionText && !headingText;
 		this.#viewer.querySelector(".viewer__caption-heading").replaceChildren(...this.#headingNodes(headingText, headingId));
 		this.#viewer.querySelector(".viewer__caption-text").replaceChildren(...(captionText ? captionNodes(captionEl) : []));

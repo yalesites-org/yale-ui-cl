@@ -101,6 +101,13 @@ ycl-inline-message a:visited:hover {
   flex-flow: column nowrap;
   gap: var(--size-spacing-2);
   align-items: flex-start;
+  /* Shrinks beside the icon, and caps its items at its width, so a long word (a web address)
+     breaks instead of pushing the message wider than the page. */
+  min-width: 0;
+}
+
+.inline-message__content > * {
+  max-width: 100%;
 }
 
 /* Slotted headings keep their semantics but take the message's type style.
@@ -114,7 +121,7 @@ ycl-inline-message a:visited:hover {
 
 .inline-message__text {
   font: var(--font-style-body-default);
-  max-width: var(--size-component-layout-width-content);
+  max-width: min(100%, var(--size-component-layout-width-content));
 }
 
 /* Slotted paragraph spacing comes from .slotted-text in the shared shadow styles. */
