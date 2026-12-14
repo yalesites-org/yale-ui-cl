@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as utility from "../../utility.js";
 import "./QuickLinks.js";
 import { mount, settle, shadowOf } from "../../../test/helpers.js";
+
+vi.mock("../../utility.js", { spy: true });
 
 const part = (el, name) => shadowOf(el).querySelector(`.quick-links__${name}`);
 
@@ -23,18 +26,40 @@ describe("ycl-quick-links", () => {
 		expect(part(el, "image").hidden).toBe(true);
 	});
 
-	it("lists each link in its own list item", () => {
-		const el = mount(`<ycl-quick-links><a href="#">One</a><a href="#">Two</a></ycl-quick-links>`);
-		const items = [...part(el, "links").children];
-		expect(items.map((item) => item.className)).toEqual(["quick-links__list-item", "quick-links__list-item"]);
-		expect(items.map((item) => item.querySelector("slot").assignedElements()[0])).toEqual([...el.querySelectorAll("a")]);
-	});
-
 	it("hides a wrapper again when its content is removed", async () => {
 		const el = mount(`<ycl-quick-links><h2 slot="heading">Heading</h2><a href="#">One</a></ycl-quick-links>`);
 		el.querySelector("h2").remove();
 		await settle();
 		expect(part(el, "heading").hidden).toBe(true);
 		expect(part(el, "links").children).toHaveLength(1);
+	});
+
+	it("lists each unnamed child in its own list item", async () => {
+		const quick = mount(`
+			<ycl-quick-links>
+				<a href="#a">A</a>
+				<a href="#b">B</a>
+			</ycl-quick-links>
+		`);
+		await settle();
+		const items = [...shadowOf(quick).querySelector(".quick-links__links").children];
+		expect(items.map((li) => li.localName)).toEqual(["li", "li"]);
+		expect(items.map((li) => li.className)).toEqual(["quick-links__list-item", "quick-links__list-item"]);
+		expect(items.map((li) => li.querySelector("slot").assignedElements()[0])).toEqual([...quick.querySelectorAll("a")]);
+	});
+
+	it("adds a list item when a link is added", async () => {
+		const quick = mount(`<ycl-quick-links><a href="#a">A</a></ycl-quick-links>`);
+		await settle();
+		quick.append(Object.assign(document.createElement("a"), { href: "#b", textContent: "B" }));
+		await settle();
+		expect(shadowOf(quick).querySelectorAll(".quick-links__links > li")).toHaveLength(2);
+	});
+
+	it("builds its list with the shared slotEachInListItem helper", async () => {
+		utility.slotEachInListItem.mockClear();
+		mount(`<ycl-quick-links><a href="#a">A</a></ycl-quick-links>`);
+		await settle();
+		expect(utility.slotEachInListItem).toHaveBeenCalled();
 	});
 });

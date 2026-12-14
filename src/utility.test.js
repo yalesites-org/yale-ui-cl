@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addVariant, assignOrHide, listOrHide, setHostRole, slotHasContent, updateLinkIcon, watchSlot } from "./utility.js";
+import { addVariant, assignOrHide, listOrHide, setHostRole, slotEachInListItem, slotHasContent, updateLinkIcon, watchSlot } from "./utility.js";
 import { mount, settle } from "../test/helpers.js";
 
 describe("setHostRole", () => {
@@ -234,6 +234,26 @@ describe("listOrHide", () => {
 		listOrHide(list, [...host.children], "item");
 		listOrHide(list, [], "item");
 		expect(list.hidden).toBe(true);
+		expect(list.children).toHaveLength(0);
+	});
+});
+
+describe("slotEachInListItem", () => {
+	it("replaces the list with one classed item per node, each slotting its node", () => {
+		const host = mount(`<div><a href="#a">A</a><a href="#b">B</a></div>`);
+		const root = host.attachShadow({ mode: "open", slotAssignment: "manual" });
+		const list = root.appendChild(document.createElement("ul"));
+		list.append(document.createElement("li"));
+		const nodes = [...host.children];
+		slotEachInListItem(list, nodes, "thing__item");
+		expect([...list.children].map((li) => li.className)).toEqual(["thing__item", "thing__item"]);
+		expect([...list.children].map((li) => li.querySelector("slot").assignedNodes()[0])).toEqual(nodes);
+	});
+
+	it("empties the list when there are no nodes", () => {
+		const list = document.createElement("ul");
+		list.append(document.createElement("li"));
+		slotEachInListItem(list, [], "thing__item");
 		expect(list.children).toHaveLength(0);
 	});
 });
