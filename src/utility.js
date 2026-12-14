@@ -32,6 +32,11 @@ export function watchSlot(slot, onChange) {
 	update();
 }
 
+// Hides an optional part (the slot's parent by default) whenever its slot has no content.
+export function hideWhenEmpty(slot, wrapper = slot.parentElement) {
+	watchSlot(slot, (filled) => { wrapper.hidden = !filled; });
+}
+
 // CTA options shared by ycl-cta-link and ycl-button. Each maps to a cta.css modifier:
 // variant="outline" -> cta--outline, outline-weight="4" -> cta--outline-weight-4,
 // animate="wipe" -> cta--animate-wipe, radius="pill" -> cta--radius-pill. Values cta.css doesn't

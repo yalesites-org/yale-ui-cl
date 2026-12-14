@@ -1,6 +1,6 @@
 import { baseSheet, componentSheet } from "../../../styles/shadow.js";
 import componentStyles from "./action-banner.css?inline";
-import { watchSlot } from "../../../utility.js";
+import { hideWhenEmpty } from "../../../utility.js";
 
 const actionBannerTemplate = document.createElement("template");
 actionBannerTemplate.innerHTML = `
@@ -56,9 +56,8 @@ export class ActionBanner extends HTMLElement {
 		this.#banner = this.#shadow.querySelector(".cta-banner");
 		this.#overlay = this.#shadow.querySelector(".cta-banner__overlay_image");
 		this.#buttonGroup = this.#shadow.querySelector(".cta-banner__button-group");
-		const actionsSlot = this.#shadow.querySelector('slot[name="actions"]');
 		// An empty button group would still take up a flex gap.
-		watchSlot(actionsSlot, (filled) => { this.#buttonGroup.hidden = !filled; });
+		hideWhenEmpty(this.#shadow.querySelector('slot[name="actions"]'));
 		this.#render();
 	}
 

@@ -87,6 +87,20 @@ describe("ycl-site-footer", () => {
 		expect(shadowOf(element).querySelector('slot[name="social"]').assignedElements()[0].localName).toBe("ycl-social-links");
 	});
 
+	it("keeps an optional region hidden when it holds only whitespace, and hides it again once emptied", async () => {
+		const element = mount(`<ycl-site-footer>
+		</ycl-site-footer>`);
+		await settle();
+		expect(region(element, "content").hidden).toBe(true);
+
+		element.insertAdjacentHTML("beforeend", `<ycl-social-links slot="social" facebook="https://facebook.com"></ycl-social-links>`);
+		await settle();
+		expect(region(element, "social").hidden).toBe(false);
+		element.querySelector("ycl-social-links").remove();
+		await settle();
+		expect(region(element, "social").hidden).toBe(true);
+	});
+
 	it("shows the optional regions when the footer is parsed with its content inside", async () => {
 		const element = mount(`<ycl-site-footer><p>149 Elm Street</p><ycl-link-group slot="links"><a slot="links-one" href="#">One</a></ycl-link-group><ycl-social-links slot="social" facebook="https://facebook.com"></ycl-social-links></ycl-site-footer>`);
 		await settle();

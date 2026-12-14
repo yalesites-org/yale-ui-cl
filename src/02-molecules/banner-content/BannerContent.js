@@ -1,4 +1,4 @@
-import { watchSlot } from "../../utility.js";
+import { hideWhenEmpty } from "../../utility.js";
 import { baseSheet, componentSheet } from "../../styles/shadow.js";
 import componentStyles from "./banner-content.css?inline";
 
@@ -43,11 +43,8 @@ export class BannerContent extends HTMLElement {
 		this.#shadow.appendChild(document.importNode(bannerContentTemplate.content, true));
 		this.#root = this.#shadow.querySelector(".banner-content");
 		this.#actions = this.#shadow.querySelector(".banner-content__actions");
-		const actionsSlot = this.#shadow.querySelector('slot[name="actions"]');
 		// An empty actions area would still take up a flex gap.
-		watchSlot(actionsSlot, (filled) => {
-			this.#actions.hidden = !filled;
-		});
+		hideWhenEmpty(this.#shadow.querySelector('slot[name="actions"]'));
 		this.#render();
 	}
 
