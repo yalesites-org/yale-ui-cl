@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { ImageGallery } from "./ImageGallery.js";
 import { iconSvg } from "../../01-atoms/icons/icons.js";
@@ -554,6 +554,8 @@ describe("ycl-image-gallery", () => {
 		const galleries = (root) => [...root.querySelectorAll("ycl-image-gallery")];
 		const heading = (gallery) => shadowOf(gallery).querySelector(".viewer__caption-title");
 		const reset = () => history.replaceState(null, "", location.pathname + location.search);
+		// Also after each test, so a failed assertion cannot leave its hash for the next one.
+		afterEach(reset);
 		const go = async (hash) => { location.hash = hash; await settle(); await settle(); };
 
 		it("opens the viewer on the photo named by the hash at load", async () => {
@@ -576,6 +578,38 @@ describe("ycl-image-gallery", () => {
 			modal(a).close();
 			a.remove();
 			root.append(a);
+			await settle();
+			expect(modal(a).open).toBe(false);
+			reset();
+		});
+
+		// An empty gallery connected with the hash set, plus the items a script adds to it later.
+		// The items are parsed off the page so their own gallery never sees the hash.
+		const emptyWithLateItems = async () => {
+			history.replaceState(null, "", "#two");
+			const a = mount(`<ycl-image-gallery label="Late" interactive></ycl-image-gallery>`);
+			await settle();
+			const source = document.createElement("div");
+			source.innerHTML = two();
+			return { a, items: [...galleries(source)[0].children] };
+		};
+
+		it("opens on the hash at load when a script adds the items after the gallery connects", async () => {
+			const { a, items } = await emptyWithLateItems();
+			expect(modal(a).open).toBe(false);
+			a.append(...items);
+			await settle();
+			expect(modal(a).open).toBe(true);
+			expect(pager(a)).toBe("2 / 2");
+			reset();
+		});
+
+		it("checks the load-time hash only once after the items arrive", async () => {
+			const { a, items: [first, second] } = await emptyWithLateItems();
+			a.append(first);
+			await settle();
+			expect(modal(a).open).toBe(false); // items arrived, no match: the check is done
+			a.append(second);
 			await settle();
 			expect(modal(a).open).toBe(false);
 			reset();
