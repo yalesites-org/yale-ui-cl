@@ -134,7 +134,7 @@ export const LinkToAPhoto = {
   parameters: {
     docs: {
       description: {
-        story: 'Use a link whose `href` is `#` plus the `id` of a photo\'s caption heading to open the viewer on that photo. Try "Jump to photo 2" or "Jump to photo 3". Opening the page with the hash in the URL does the same. Only photos with a caption heading `id` can be linked. Caption heading ids must be unique on a page: if two galleries share an id, both open. The hash stays in the URL after the viewer closes.',
+        story: 'Use a link whose `href` is `#` plus the `id` of a photo\'s caption heading to open the viewer on that photo. Try "Jump to photo 2" or "Jump to photo 3". Opening the page with the hash in the URL does the same. Only photos with a caption heading `id` can be linked. Caption heading ids must be unique on a page: if two galleries share an id, only the last one opens. Opening one gallery\'s viewer closes any other that is open, so a caption link into another gallery swaps viewers. The hash stays in the URL after the viewer closes.',
       },
     },
   },

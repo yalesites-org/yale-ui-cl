@@ -601,6 +601,43 @@ describe("ycl-image-gallery", () => {
 			reset();
 		});
 
+		it("closes another gallery's open viewer before opening its own", async () => {
+			document.body.style.overflow = "";
+			const root = mount(two());
+			const [a, b] = galleries(root);
+			await go("one");
+			expect(modal(a).open).toBe(true);
+			await go("three");
+			expect(modal(b).open).toBe(true);
+			expect(modal(a).open).toBe(false);
+			// Only one viewer holds the page's scroll lock, and closing it gives the page its scroll back.
+			expect(document.body.style.overflow).toBe("hidden");
+			const done = closed(modal(b));
+			modal(b).close();
+			await done;
+			await settle();
+			expect(modal(a).open).toBe(false);
+			expect(document.body.style.overflow).toBe("");
+			// Focus goes back to B's trigger, not to A's behind it.
+			expect(shadowOf(b).activeElement).toBe(shadowOf(b).querySelector(".gallery__trigger"));
+			expect(shadowOf(a).activeElement).toBeNull();
+			reset();
+		});
+
+		it("keeps the page locked when a removed gallery's late close event follows another viewer opening", async () => {
+			document.body.style.overflow = "";
+			const root = mount(two());
+			const [a, b] = galleries(root);
+			await go("one");
+			const done = closed(modal(a));
+			a.remove(); // closes A's viewer; its close event fires a task later
+			shadowOf(b).querySelector(".gallery__trigger").click();
+			await done;
+			expect(modal(b).open).toBe(true);
+			expect(document.body.style.overflow).toBe("hidden");
+			reset();
+		});
+
 		it("focuses the caption heading and opens the caption fully", async () => {
 			const root = mount(two());
 			const [a] = galleries(root);

@@ -5,6 +5,10 @@ import "../../01-atoms/headings/Heading.js";
 
 const headingLevels = ["1", "2", "3", "4", "5", "6"];
 
+// Connected galleries, so opening one viewer can close another's: a hash link in one gallery's caption
+// can name a photo in a second gallery, and two stacked full-screen viewers would trap the user.
+const galleries = new Set();
+
 // Marks a thumbnail as one that opens a larger view. Decorative: the button's name comes from the image.
 const expandIcon = iconSvg("maximize", "gallery__expand");
 const galleryTemplate = document.createElement("template");
@@ -65,6 +69,7 @@ function captionNodes(source) {
  * `#sterling`. It works at load and when the hash changes later, and switches photo if the viewer is open. Only
  * photos whose caption heading has an `id` can be linked. The component only reads the hash: it never writes or
  * clears it, so the hash stays in the URL after the viewer closes, and clicking the same link again does nothing.
+ * Opening a viewer closes any other gallery's open viewer, so a caption link into another gallery swaps viewers.
  * @attr {string} label - Accessible name of the list of images.
  * @attr {boolean} narrow - Keeps 2 across at every width, for a narrow column.
  * @attr {boolean} interactive - Opens each image in a full-screen viewer.
@@ -79,7 +84,8 @@ export class ImageGallery extends HTMLElement {
 	#observer;
 	#items = [];
 	#viewer = null;
-	#bodyOverflow = "";
+	// The page's overflow from before the viewer locked it; null while this gallery holds no lock.
+	#bodyOverflow = null;
 	#hashChecked = false;
 	#index = 0;
 
@@ -98,6 +104,7 @@ export class ImageGallery extends HTMLElement {
 	}
 
 	connectedCallback() {
+		galleries.add(this);
 		this.#observer.observe(this, { childList: true });
 		this.#build();
 		window.addEventListener("hashchange", this.#hashHandler);
@@ -110,14 +117,12 @@ export class ImageGallery extends HTMLElement {
 	}
 
 	disconnectedCallback() {
+		galleries.delete(this);
 		this.#observer.disconnect();
 		window.removeEventListener("hashchange", this.#hashHandler);
 		document.removeEventListener("DOMContentLoaded", this.#firstHashCheck);
 		// An open viewer would otherwise leave the page unable to scroll.
-		if (this.#viewer?.open) {
-			this.#releaseScroll();
-			this.#viewer.close();
-		}
+		this.#closeNow();
 	}
 
 	attributeChangedCallback(name, oldValue, newValue) {
@@ -224,8 +229,12 @@ export class ImageGallery extends HTMLElement {
 		this.#viewer = null;
 	}
 
+	// Only once per lock: the close event fires a task after close(), and by then another viewer may
+	// have locked the page again.
 	#releaseScroll() {
+		if (this.#bodyOverflow === null) return;
 		document.body.style.overflow = this.#bodyOverflow;
+		this.#bodyOverflow = null;
 	}
 
 	#clickHandler = (event) => {
@@ -239,11 +248,20 @@ export class ImageGallery extends HTMLElement {
 	#open(index) {
 		this.#show(index);
 		if (this.#viewer.open) return;
+		for (const other of galleries) if (other !== this) other.#closeNow();
 		this.#bodyOverflow = document.body.style.overflow;
 		document.body.style.overflow = "hidden";
 		this.#viewer.showModal();
 		// The caption has a size only now the dialog is open.
 		this.#updateCaptionToggle();
+	}
+
+	// Closes an open viewer and gives the page its scroll back now, not in the close event, which fires a
+	// task later: after the next viewer has saved the page's overflow, or after this gallery left the page.
+	#closeNow() {
+		if (!this.#viewer?.open) return;
+		this.#releaseScroll();
+		this.#viewer.close();
 	}
 
 	#hashHandler = () => this.#openFromHash();
@@ -328,10 +346,12 @@ export class ImageGallery extends HTMLElement {
 		toggle.textContent = expanded ? "Show less" : "Show more";
 	}
 
-	// Send focus to the image that was opened, and give the page its scroll back.
-	#closeHandler = () => {
+	// Send focus to the image that was opened, and give the page its scroll back. When another gallery's viewer
+	// closed this one, the page behind that modal is inert, so the focus call does nothing.
+	// The event's own dialog, not this.#viewer: the viewer may have been removed or rebuilt since close().
+	#closeHandler = (event) => {
 		this.#releaseScroll();
-		this.#viewer.querySelector(".viewer__stage").replaceChildren();
+		event.currentTarget.querySelector(".viewer__stage").replaceChildren();
 		this.#list.querySelector(`.gallery__trigger[data-index="${this.#index}"]`)?.focus();
 	};
 }
