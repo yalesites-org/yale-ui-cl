@@ -62,9 +62,10 @@ function captionNodes(source) {
  * the viewer, and its `id`, if any, is kept so a link can target it). Caption markup is copied as written, keeping
  * `a`, `strong`, `em`, `br` and `p`; it is trusted and not sanitized, so clean untrusted input first.
  * A link can open the viewer on one photo: a URL hash that is the `id` of that photo's caption heading, for example
- * `#sterling`. It works at load and when the hash changes later, and switches photo if the viewer is open. Only
- * photos whose caption heading has an `id` can be linked. The component only reads the hash: it never writes or
- * clears it, so the hash stays in the URL after the viewer closes, and clicking the same link again does nothing.
+ * `#sterling`. It works at load (checked once, on the first batch of items, so a script may add them later, but
+ * all in one go) and when the hash changes later, and switches photo if the viewer is open. Only photos whose caption heading has an
+ * `id` can be linked. The component only reads the hash: it never writes or clears it, so the hash stays in the URL
+ * after the viewer closes, and clicking the same link again does nothing.
  * @attr {string} label - Accessible name of the list of images.
  * @attr {boolean} narrow - Keeps 2 across at every width, for a narrow column.
  * @attr {boolean} interactive - Opens each image in a full-screen viewer.
@@ -80,7 +81,8 @@ export class ImageGallery extends HTMLElement {
 	#items = [];
 	#viewer = null;
 	#bodyOverflow = "";
-	#hashChecked = false;
+	// The load-time hash check: "idle" until it first runs, "pending" while the gallery is still empty, then "done".
+	#hashCheck = "idle";
 	#index = 0;
 
 	static get observedAttributes() {
@@ -101,10 +103,10 @@ export class ImageGallery extends HTMLElement {
 		this.#observer.observe(this, { childList: true });
 		this.#build();
 		window.addEventListener("hashchange", this.#hashHandler);
-		// A hash already in the URL opens the viewer once the page has parsed, so every item is there.
+		// A hash already in the URL opens the viewer once the page has parsed and the gallery has items.
 		// Only the first time: the hash stays in the URL after the viewer closes, so a later re-insertion
 		// of the gallery (tabs, an accordion, a script moving it) must not reopen the viewer.
-		if (this.#hashChecked) return;
+		if (this.#hashCheck === "done") return;
 		if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", this.#firstHashCheck, { once: true });
 		else this.#firstHashCheck();
 	}
@@ -186,6 +188,8 @@ export class ImageGallery extends HTMLElement {
 			if (this.#items.length) this.#show(Math.min(this.#index, this.#items.length - 1));
 			else this.#viewer.close();
 		}
+		// A load-time hash check that found no items runs again now that there may be some.
+		if (this.#hashCheck === "pending") this.#firstHashCheck();
 	}
 
 	#ensureViewer() {
@@ -248,8 +252,14 @@ export class ImageGallery extends HTMLElement {
 
 	#hashHandler = () => this.#openFromHash();
 
+	// An empty gallery cannot match yet: a script may add the items after connecting it. Leave the check
+	// pending and let the next rebuild run it. A check with items counts as done, matched or not.
 	#firstHashCheck = () => {
-		this.#hashChecked = true;
+		if (!this.#items.length) {
+			this.#hashCheck = "pending";
+			return;
+		}
+		this.#hashCheck = "done";
 		this.#openFromHash();
 	};
 
